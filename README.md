@@ -18,7 +18,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app opens at http://localhost:8501. Go to **⚙️ Data & Settings → Load sample data** to explore every
+The app opens at (https://nutrilife-ai-vq52jmatsphtp5fb68ygjs.streamlit.app/). Go to **⚙️ Data & Settings → Load sample data** to explore every
 screen with two weeks of demo data, or create your own profile under **👤 Profile & Targets**.
 
 ### OCR (optional, for scanned images / scanned PDFs)
