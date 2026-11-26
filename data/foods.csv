@@ -1,0 +1,69 @@
+food,category,kcal,protein,carbs,fat,fibre,serving_g,serving_desc,diet,gi,allergens
+Basmati rice (cooked),Grains,130,2.7,28.2,0.3,0.4,150,1 cup,vegan,58,
+Brown rice (cooked),Grains,112,2.6,23.5,0.9,1.8,150,1 cup,vegan,50,
+Chapati / roti (whole wheat),Grains,297,9.6,49.0,7.4,5.3,40,1 medium roti,vegan,52,gluten
+Paratha (plain),Grains,326,6.4,45.0,13.0,4.0,80,1 paratha,veg,55,gluten;dairy
+Idli,Grains,132,4.2,27.0,0.4,1.0,40,1 idli,vegan,69,
+Dosa (plain),Grains,168,3.9,29.0,3.7,0.9,90,1 dosa,vegan,66,
+Poha (cooked),Grains,130,2.5,24.0,2.8,1.0,150,1 bowl,vegan,64,
+Upma,Grains,150,3.5,22.0,5.5,1.5,150,1 bowl,veg,65,gluten
+Oats (dry),Grains,389,16.9,66.3,6.9,10.6,40,1/2 cup dry,vegan,55,gluten
+Quinoa (cooked),Grains,120,4.4,21.3,1.9,2.8,150,1 cup,vegan,53,
+Whole wheat bread,Grains,247,13.0,41.0,3.4,7.0,30,1 slice,vegan,69,gluten
+White bread,Grains,265,9.0,49.0,3.2,2.7,30,1 slice,vegan,75,gluten
+Pasta (cooked),Grains,158,5.8,31.0,0.9,1.8,150,1 cup,vegan,49,gluten
+Toor dal (cooked),Pulses,116,6.8,20.0,0.4,5.0,150,1 bowl,vegan,29,
+Moong dal (cooked),Pulses,105,7.0,19.0,0.4,4.8,150,1 bowl,vegan,31,
+Chana / chickpeas (cooked),Pulses,164,8.9,27.4,2.6,7.6,150,1 bowl,vegan,28,
+Rajma / kidney beans (cooked),Pulses,127,8.7,22.8,0.5,6.4,150,1 bowl,vegan,24,
+Sprouts (moong),Pulses,30,3.0,5.9,0.2,1.8,100,1 bowl,vegan,25,
+Paneer,Dairy,265,18.3,1.2,20.8,0.0,100,100 g,veg,27,dairy
+Curd / yogurt (whole milk),Dairy,61,3.5,4.7,3.3,0.0,150,1 bowl,veg,36,dairy
+Greek yogurt (plain),Dairy,97,9.0,3.9,5.0,0.0,150,1 cup,veg,11,dairy
+Milk (toned),Dairy,58,3.1,4.8,3.0,0.0,250,1 glass,veg,32,dairy
+Buttermilk,Dairy,40,3.3,4.8,0.9,0.0,250,1 glass,veg,32,dairy
+Cheese (cheddar),Dairy,403,24.9,1.3,33.1,0.0,20,1 slice,veg,0,dairy
+Tofu (firm),Protein,144,15.8,3.5,8.7,2.3,100,100 g,vegan,15,soy
+Egg (boiled),Protein,155,12.6,1.1,10.6,0.0,50,1 large egg,egg,0,egg
+Egg white,Protein,52,10.9,0.7,0.2,0.0,33,1 egg white,egg,0,egg
+Chicken breast (cooked),Protein,165,31.0,0.0,3.6,0.0,120,1 portion,nonveg,0,
+Chicken curry,Protein,150,14.0,5.0,8.5,1.0,200,1 bowl,nonveg,10,dairy
+Fish (rohu / curry),Protein,140,17.0,4.0,6.0,0.5,150,1 portion,nonveg,0,fish
+Salmon (cooked),Protein,206,22.1,0.0,12.4,0.0,120,1 fillet,nonveg,0,fish
+Mutton curry,Protein,200,16.0,4.0,13.0,0.8,200,1 bowl,nonveg,0,
+Soya chunks (dry),Protein,345,52.0,33.0,0.5,13.0,30,1/3 cup dry,vegan,20,soy
+Spinach (cooked),Vegetables,23,2.9,3.6,0.4,2.2,100,1/2 cup,vegan,15,
+Broccoli,Vegetables,34,2.8,6.6,0.4,2.6,100,1 cup,vegan,15,
+Carrot,Vegetables,41,0.9,9.6,0.2,2.8,80,1 medium,vegan,39,
+Cucumber,Vegetables,15,0.7,3.6,0.1,0.5,100,1 cup,vegan,15,
+Tomato,Vegetables,18,0.9,3.9,0.2,1.2,100,1 medium,vegan,15,
+Potato (boiled),Vegetables,87,1.9,20.1,0.1,1.8,150,1 medium,vegan,78,
+Sweet potato (boiled),Vegetables,86,1.6,20.1,0.1,3.0,150,1 medium,vegan,63,
+Mixed vegetable sabzi,Vegetables,90,2.5,10.0,4.5,3.0,150,1 bowl,vegan,35,
+Palak paneer,Vegetables,180,8.5,7.0,13.0,2.5,200,1 bowl,veg,25,dairy
+Green salad,Vegetables,20,1.2,3.5,0.2,1.8,100,1 bowl,vegan,15,
+Apple,Fruits,52,0.3,13.8,0.2,2.4,180,1 medium,vegan,36,
+Banana,Fruits,89,1.1,22.8,0.3,2.6,120,1 medium,vegan,51,
+Orange,Fruits,47,0.9,11.8,0.1,2.4,150,1 medium,vegan,43,
+Papaya,Fruits,43,0.5,10.8,0.3,1.7,150,1 cup,vegan,60,
+Mango,Fruits,60,0.8,15.0,0.4,1.6,165,1 cup,vegan,51,
+Guava,Fruits,68,2.6,14.3,1.0,5.4,100,1 medium,vegan,25,
+Grapes,Fruits,69,0.7,18.1,0.2,0.9,100,1 cup,vegan,59,
+Almonds,Nuts & Seeds,579,21.2,21.6,49.9,12.5,28,a handful (23 nuts),vegan,0,tree nuts
+Walnuts,Nuts & Seeds,654,15.2,13.7,65.2,6.7,28,a handful,vegan,0,tree nuts
+Peanuts (roasted),Nuts & Seeds,585,23.7,21.5,49.7,8.0,30,a handful,vegan,14,peanuts
+Peanut butter,Nuts & Seeds,588,25.1,20.0,50.4,6.0,32,2 tbsp,vegan,14,peanuts
+Chia seeds,Nuts & Seeds,486,16.5,42.1,30.7,34.4,15,1 tbsp,vegan,1,
+Flax seeds,Nuts & Seeds,534,18.3,28.9,42.2,27.3,10,1 tbsp,vegan,0,
+Ghee,Fats,900,0.0,0.0,100.0,0.0,5,1 tsp,veg,0,dairy
+Olive oil,Fats,884,0.0,0.0,100.0,0.0,5,1 tsp,vegan,0,
+Samosa,Snacks,262,3.5,24.0,17.0,2.0,60,1 samosa,vegan,62,gluten
+Biscuits (marie),Snacks,436,7.0,76.0,11.0,2.0,7,1 biscuit,veg,65,gluten;dairy
+Potato chips,Snacks,536,7.0,53.0,35.0,4.4,28,1 small pack,vegan,56,
+Dark chocolate (70%),Snacks,598,7.8,45.9,42.6,10.9,20,2 squares,veg,23,dairy
+Masala chai (with sugar),Beverages,60,1.6,9.0,1.8,0.0,150,1 cup,veg,60,dairy
+Black coffee,Beverages,2,0.3,0.0,0.0,0.0,240,1 cup,vegan,0,
+Orange juice,Beverages,45,0.7,10.4,0.2,0.2,250,1 glass,vegan,50,
+Cola (soft drink),Beverages,42,0.0,10.6,0.0,0.0,330,1 can,vegan,63,
+Coconut water,Beverages,19,0.7,3.7,0.2,1.1,250,1 glass,vegan,54,
+Whey protein (scoop),Supplements,380,75.0,10.0,5.0,0.0,30,1 scoop,veg,30,dairy

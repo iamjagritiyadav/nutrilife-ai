@@ -1,0 +1,11 @@
+streamlit>=1.50
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+plotly>=5.20
+scikit-learn>=1.4
+pdfplumber>=0.11
+pypdfium2>=4.0
+pytesseract>=0.3.10
+Pillow>=10.0
+pytest>=8.0
