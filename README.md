@@ -20,10 +20,7 @@
 
 **Developed by Jagriti Yadav**
 
-[Overview](#1-overview) •
-[Architecture](#3-system-architecture) •
-[Model Performance](#4-model-development-and-performance) •
-[Deployment](#7-deployment)
+[**Live Application**](https://nutrilife-ai-phi.vercel.app/)
 
 </div>
 
@@ -97,7 +94,7 @@ The ML models perform numerical glucose-response estimation, while Gemini suppor
 
 ## 4. Model Development and Performance
 
-The models were trained and evaluated on Kaggle using the [CGMacros dataset](https://physionet.org/content/cgmacros/1.0.0/), which contains continuous glucose monitoring and recorded meal information.
+The models were trained and evaluated on Kaggle using the **CGMacros dataset**, which contains continuous glucose monitoring and recorded meal information.
 
 ### Dataset Engineering
 
@@ -139,8 +136,6 @@ The daily meal dashboard uses **Model A by default** and **Model C when optional
 | Full Profile (D) | 30.83 | 40.99 | 0.3196 | 78.21% |
 
 *Retrospective evaluation on 156 meals from seven held-out participants. The test set was examined during development; this is not independent clinical validation. Observed coverage was below the nominal 90% calibration target; empirical intervals do not guarantee individual coverage.*
-
-[Model Artifacts](public/models/) • [Preprocessing Configuration](public/manifest.json) • [Evaluation Metrics](public/data/metrics.json)
 
 ---
 
@@ -191,8 +186,6 @@ The application supports 104 built-in foods, 40 nutrient fields and optional USD
 | Output Directory | `dist` |
 | Software Tests | 19 passed |
 
-**[Vercel Deployment](https://vercel.com/jagriti-yadavs-projects/nutrilife-ai/34q4bzmVaegDcXAd5cdReBqFw81n)**
-
 ### Run Locally
 
 ```bash
@@ -206,7 +199,7 @@ Open `http://localhost:4173`.
 
 ### Environment Variables
 
-Configure the following in Vercel or a local `.env.local` file using [the example](.env.example):
+Configure the following in Vercel or a local `.env.local` file using `.env.example`:
 
 | Variable | Purpose |
 |---|---|
@@ -230,10 +223,10 @@ NutriLife AI is a nonclinical research and wellness MVP. Its glucose-response es
 
 Profiles and history are stored in browser localStorage, which is not encrypted. Gemini receives explicitly submitted content and meal context; health conditions are shared only by choice.
 
-- [CGMacros v1.0.0](https://physionet.org/content/cgmacros/1.0.0/) — CGM and meal-response research; CC BY-NC-SA 4.0.
-- [USDA FoodData Central](https://fdc.nal.usda.gov/) — Food composition references.
-- [Legacy NutriLife food catalog](research/legacy_foods.csv) — Approximate local food composition values.
-- [USDA Standard Reference Release 28](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/methods-and-application-of-food-composition-laboratory/mafcl-site-pages/sr11-sr28) — Offline nutrient reference subset.
+- **CGMacros v1.0.0** — CGM and meal-response research; CC BY-NC-SA 4.0.
+- **USDA FoodData Central** — Food composition references.
+- **Legacy NutriLife food catalog** — Approximate local food composition values.
+- **USDA Standard Reference Release 28** — Offline nutrient reference subset.
 
 ---
 
