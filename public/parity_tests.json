@@ -1,0 +1,134 @@
+{
+  "peak_rise_A": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast"
+    },
+    "expected_prediction": 61.23554492805863
+  },
+  "peak_rise_B": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast",
+      "baseline_glucose": 92.23333333333335
+    },
+    "expected_prediction": 55.78098884504998
+  },
+  "peak_rise_C": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast",
+      "hba1c": 5.8,
+      "fasting_glucose": 112.0
+    },
+    "expected_prediction": 49.88141464982781
+  },
+  "peak_rise_D": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast",
+      "baseline_glucose": 92.23333333333335,
+      "hba1c": 5.8,
+      "fasting_glucose": 112.0
+    },
+    "expected_prediction": 53.41028375925377
+  },
+  "iauc_120_A": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast"
+    },
+    "expected_prediction": 3552.0213825534397
+  },
+  "iauc_120_B": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast",
+      "baseline_glucose": 92.23333333333335
+    },
+    "expected_prediction": 3300.597083453256
+  },
+  "iauc_120_C": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast",
+      "hba1c": 5.8,
+      "fasting_glucose": 112.0
+    },
+    "expected_prediction": 3133.5322284395074
+  },
+  "iauc_120_D": {
+    "input": {
+      "calories": 575.0,
+      "carbs": 66.0,
+      "protein": 22.0,
+      "fat": 15.0,
+      "fiber": 4.0,
+      "age": 51.0,
+      "gender": "F",
+      "bmi": 30.94674189,
+      "hour": 11.941666666666666,
+      "meal_type": "breakfast",
+      "baseline_glucose": 92.23333333333335,
+      "hba1c": 5.8,
+      "fasting_glucose": 112.0
+    },
+    "expected_prediction": 2875.694631353558
+  }
+}

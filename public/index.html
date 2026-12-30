@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#123b34">
+ <meta name="description" content="NutriLife AI — nutrition diary, nutrient analysis, wellness journal and experimental glucose response research.">
+ <title>NutriLife AI — Nutrition & Wellness</title>
+ <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+ <div class="shell">
+  <aside class="sidebar" id="sidebar">
+   <a href="#overview" class="brand" aria-label="NutriLife AI home"><span class="brand-mark"><i></i><i></i></span><span>Nutri<span class="brand-light">Life</span><small>AI WELLNESS</small></span></a>
+   <div class="workspace"><span class="avatar">N</span><span><strong id="workspace-name">Sample workspace</strong><small>Personal nutrition</small></span><span class="little-dot"></span></div>
+   <div class="nav-group"><p>Workspace</p><nav id="navigation" aria-label="Main navigation"></nav></div>
+   <div class="side-footer"><span class="side-dot"></span><span>Local-first workspace<br><small>Your logs stay in this browser</small></span></div>
+  </aside>
+  <main class="main">
+   <header class="topbar">
+    <div class="top-left"><button type="button" class="menu-toggle icon-button" id="menu-toggle" aria-label="Open menu">☰</button><div><small class="crumb">NUTRILIFE / <span id="crumb-page">OVERVIEW</span></small><h1 id="page-title">Overview</h1></div></div>
+    <div class="top-actions"><span class="privacy-indicator"><span></span> Private on device</span><label class="date-control"><span>Day</span><input type="date" id="date-control" aria-label="Select date"></label><button class="button primary compact" data-page="food">+ Log food</button></div>
+   </header>
+   <div id="demo-notice"></div>
+   <section id="app" aria-live="polite"></section>
+   <footer class="main-footer">NutriLife AI 2.0 <span>•</span> Nutrition tracking &amp; research prototype <span>•</span> Not a medical device</footer>
+  </main>
+ </div>
+ <div id="toast" role="status" class="toast" hidden></div>
+ <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "provenance":"Copied from the user's Kaggle output in the conversation; uploaded metrics directory was empty.",
+ "evaluation":"Retrospective benchmark on 156 meals from 7 held-out participants. The test partition was inspected during development, so this is not fresh independent validation.",
+ "training":{"samples":450,"participants":19,"calibration_samples":206,"calibration_participants":8,"test_samples":156,"test_participants":7,"strict_meals":812,"strict_participants":34,"raw_meals":1706,"raw_participants":45,"raw_records":687580},
+ "naive_peak":{"mae":38.6697,"participant_mae":39.9242,"rmse":52.9959,"r2":-0.1375},
+ "models":{
+ "peak_rise_A":{"mae":34.7141,"participant_mae":36.1274,"rmse":46.8130,"r2":0.1124,"coverage":80.7692,"participant_coverage":78.2241,"width":104.5788,"cv_mae":25.9615,"cv_r2":0.2891,"cal_mae":27.2253,"cal_r2":0.0998},
+ "peak_rise_B":{"mae":30.8032,"participant_mae":32.1427,"rmse":40.9855,"r2":0.3197,"coverage":83.9744,"participant_coverage":81.6935,"width":106.8293,"cv_mae":24.3250,"cv_r2":0.3901,"cal_mae":27.2720,"cal_r2":0.1217},
+ "peak_rise_C":{"mae":31.9253,"participant_mae":34.4228,"rmse":41.9569,"r2":0.2870,"coverage":78.2051,"participant_coverage":75.2078,"width":82.3715,"cv_mae":21.5378,"cv_r2":0.4857,"cal_mae":21.4362,"cal_r2":0.3939},
+ "peak_rise_D":{"mae":30.8293,"participant_mae":33.0394,"rmse":40.9861,"r2":0.3196,"coverage":78.2051,"participant_coverage":75.0484,"width":82.5961,"cv_mae":21.4582,"cv_r2":0.5047,"cal_mae":21.7298,"cal_r2":0.3754},
+ "iauc_120_A":{"mae":2926.7133,"participant_mae":3035.7386,"rmse":4144.3685,"r2":0.0507,"coverage":84.6154,"participant_coverage":83.8704,"width":8390.9179,"cv_mae":1985.6226,"cv_r2":0.2393,"cal_mae":2253.9079,"cal_r2":-0.0178},
+ "iauc_120_B":{"mae":2644.0502,"participant_mae":2786.6801,"rmse":3723.1755,"r2":0.2339,"coverage":83.9744,"participant_coverage":81.6286,"width":8215.0036,"cv_mae":1866.4654,"cv_r2":0.3295,"cal_mae":2113.9306,"cal_r2":0.0744},
+ "iauc_120_C":{"mae":2572.3622,"participant_mae":2709.7473,"rmse":3518.2944,"r2":0.3159,"coverage":79.4872,"participant_coverage":76.7637,"width":6748.9046,"cv_mae":1791.2138,"cv_r2":0.3654,"cal_mae":1668.8545,"cal_r2":0.3667},
+ "iauc_120_D":{"mae":2524.6767,"participant_mae":2668.9196,"rmse":3527.8832,"r2":0.3121,"coverage":81.4103,"participant_coverage":78.7117,"width":6952.0092,"cv_mae":1786.5900,"cv_r2":0.3816,"cal_mae":1745.8310,"cal_r2":0.3144}
+ },
+ "importanceSummary":{"A":["Carbohydrates","Age","Hour","BMI"],"B":["Carbohydrates","Age","Baseline glucose","Meal type"],"C":["Carbohydrates","HbA1c","Meal type","Fasting glucose"],"D":["Carbohydrates","HbA1c","Fasting glucose","Hour"]},
+ "limitations":["Small pilot cohort; not externally or clinically validated.","Historical interval coverage fell below the nominal calibration level.","Medication, activity context and several relevant factors are absent.","Food nutrition values can be estimates. Never treat output as a glucose measurement or use it for clinical decisions."]
+}

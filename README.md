@@ -1,93 +1,110 @@
-# NUTRILIFE AI
-**An Intelligent Personalized Nutrition and Metabolic Health Monitoring System**
+# NutriLife AI 2.0
 
-A Python + Streamlit web application for personalized nutrition tracking, nutritional gap analysis,
-medical-report OCR, glucose monitoring, machine-learning based glucose-response estimation and lifestyle tracking.
+**A local-first nutrition and wellness dashboard with experimental post-meal glucose-response research.**
 
-> NUTRILIFE AI is for nutritional awareness only. It does not provide medical diagnosis or treatment.
+NutriLife AI tracks daily food intake, 40 nutrient fields, measured glucose, lifestyle entries and user-verified lab reports. It includes an optional Gemini educational assistant and eight locally executed CatBoost regression models trained on CGMacros.
 
----
+> Research prototype, not a medical device. Glucose simulations are hypothetical, not measurements or personalized medical predictions. Never use them to decide whether a food is safe, change medication, or replace a glucose test. No clinical or external validation has been performed.
 
-## Quick start
+## Features
+
+- **Dashboard:** daily nutrient totals, seven-day trends, macro composition, food diary and wellness highlights.
+- **Food diary:** 104 local foods (68 approximate legacy food entries and 36 USDA SR28 reference foods), searchable categories and nutrient sorting, custom foods and exact gram-based portion scaling. Live USDA FoodData Central lookup expands the catalog.
+- **Macro and micronutrient analysis:** vitamins, minerals, fats and other components, visible data completeness; unknown values are never silently treated as zero.
+- **Glucose journal:** user-entered measured readings with context and an actual-reading history chart, separate from research outputs.
+- **Lifestyle diary:** water, sleep, activity and weight logs.
+- **Lab reports:** manual entry, limited local text parser, optional Gemini text/image/PDF extraction with explicit consent and editable verification. No automatic diagnosis.
+- **Gemini assistant:** general nutrition education through a server-side endpoint; no personal diary context is sent automatically.
+- **Research lab:** peak-rise and positive 120-minute iAUC simulations across four input configurations. Empirical uncertainty and retrospective performance are displayed.
+- **Data controls:** sample workspace, empty personal workspace, export local JSON and delete local records.
+
+## Model development
+
+Source: [CGMacros v1.0.0](https://physionet.org/content/cgmacros/1.0.0/), a pilot multimodal nutrition/CGM dataset.
+
+| Data partition | Meals | Participants |
+| --- | ---: | ---: |
+| Training | 450 | 19 |
+| Calibration | 206 | 8 |
+| Test benchmark | 156 | 7 |
+| Total strict dataset | 812 | 34 |
+
+Participant IDs do not overlap between partitions. More data were investigated in a sensitivity analysis; the stricter V1 dataset was retained. Eight CatBoost pipelines (two targets × four input profiles) were exported from the Kaggle notebook.
+
+### Peak-rise retrospective benchmark
+
+| Input configuration | MAE (mg/dL) | R² | Interval coverage |
+| --- | ---: | ---: | ---: |
+| A — Basic | 34.71 | 0.1124 | 80.77% |
+| B — Premeal glucose | 30.80 | 0.3197 | 83.97% |
+| C — Lab profile | 31.93 | 0.2870 | 78.21% |
+| D — Full profile | 30.83 | 0.3196 | 78.21% |
+
+R² is not classification accuracy. Historical interval coverage was below the nominal calibration level of 90%; the intervals are not guaranteed for new participants. The test set was inspected during development, so this is a retrospective benchmark, not a fresh external validation. Nutrients, demographics and measured glucose/lab inputs are incomplete proxies for individual response; clinical-use claims are unsupported.
+
+The uploaded ZIP contained model JSON files, joblib pipelines, preprocessing configuration and prediction fixtures but no populated metrics CSV files. The aggregate metrics in `public/data/metrics.json` are transcribed from the notebook output provided by the project owner; the numerical feature-importance scores were not available, only leading-feature rankings from the chart. The code never fabricates estimates for missing measurements.
+
+## Deploy on Vercel
+
+1. Extract the ZIP. Copy its contents (including `package.json`, `vercel.json`, `public/`, `api/` and `scripts/`) into the root of the existing GitHub repository, replacing the obsolete Streamlit app. Preserve `.git` and commit history. Remove the old `app.py`, `requirements.txt`, `packages.txt`, `.streamlit/`, and obsolete Python code if not retaining it for historical reference.
+2. In Vercel, import the updated repo or redeploy the existing project. Use **Framework Preset: Other**, root directory `./`, build command `npm run build`, output directory `dist`. The supplied `vercel.json` also declares the build and output settings.
+3. In the Vercel project, open **Settings → Environment Variables** and add:
+   - `GEMINI_API_KEY` — your private [Google AI Studio API key](https://aistudio.google.com/apikey). Required for Gemini chat and optional report extraction.
+   - `GEMINI_MODEL` — optional explicit available Gemini model name. If omitted, the backend selects an available stable Flash model using Google's Models API.
+   - `GEMINI_ACCESS_CODE` — optional shared code to protect AI access on a public demo. Recommended if the site is public; the frontend asks for the code only when configured.
+   - `USDA_API_KEY` — optional [USDA FoodData Central API key](https://fdc.nal.usda.gov/api-guide/). Without this key, the public demo key is used with tighter limits; the local catalog works without it.
+4. Redeploy after setting variables. The dashboard and model inference work even with no API keys. Gemini and USDA errors are reported clearly.
+
+No API key belongs in GitHub, `public/`, or the browser. The AI endpoint has basic per-instance throttling and request limits, but this is not a distributed authentication or rate-limiting system. For broader public use, use access control, provider quota/billing limits and a shared rate limiter. Do not publish raw participant data.
+
+## Local development (optional; Node.js only)
 
 ```bash
-cd nutrilife-ai
-python -m venv .venv
-# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
+npm install
+npm run dev
+# Open http://localhost:4173
+npm test
+npm run build
 ```
 
-The app opens at (https://nutrilife-ai-vq52jmatsphtp5fb68ygjs.streamlit.app/). Go to **⚙️ Data & Settings → Load sample data** to explore every
-screen with two weeks of demo data, or create your own profile under **👤 Profile & Targets**.
+Copy `.env.example` to `.env.local` to configure local APIs. No Python runtime, Streamlit server or model retraining is required to run the dashboard.
 
-### OCR (optional, for scanned images / scanned PDFs)
-Text-based PDFs and `.txt` reports work without anything extra. To read **images** you also need the
-Tesseract engine:
-
-| OS | Command |
-|---|---|
-| Windows | Install from https://github.com/UB-Mannheim/tesseract/wiki and add it to PATH |
-| macOS | `brew install tesseract` |
-| Ubuntu/Debian | `sudo apt install tesseract-ocr` |
-
-Try it with `samples/sample_lab_report.png`.
-
-### Run the tests
-```bash
-python -m pytest -q tests
-```
-
----
-
-## Modules
-
-| Screen | What it does |
-|---|---|
-| 🏠 Dashboard | Progress rings for calories, protein, carbs, fat and fibre; BMI, water, latest glucose, sleep; daily insights; 7-day calorie trend; macro split |
-| 👤 Profile & Targets | Age, sex, height, weight, activity, goal, diet type and allergies → BMI, BMR (Mifflin-St Jeor), energy, macro, fibre and water targets |
-| 🍽️ Food & Meal Tracking | Pick a food (filtered by diet/allergies), quantity in servings or grams, live nutrient + glycemic-load preview, meal log by breakfast/lunch/snack/dinner |
-| 📊 Nutrition Analysis | % of target per nutrient, gap table, macro energy split (Matplotlib), top contributing foods, multi-day trends |
-| 🥗 Food Recommendations | Content-based ranking of foods that fill today's remaining protein/fibre gaps without overshooting calories; optional low-GI preference |
-| 🧾 Medical Reports (OCR) | Upload PDF/image/TXT → text extraction (PDF text layer or Tesseract) → regex parsing of 17 common tests with units and reference ranges → **editable verification table** → save → trends |
-| 🩸 Glucose Monitoring | Log readings with context; auto-links carbs and glycemic load of meals eaten 45 min–3 h earlier; time-series chart; carbs-vs-glucose scatter with correlation |
-| 🤖 ML Glucose Prediction | Preprocessing → Linear Regression / Random Forest / Gradient Boosting → MAE, MSE, RMSE, R² → predicted-vs-actual and feature influence → "try a meal" estimator. Uses your own data once 15 meal+post-meal pairs exist, otherwise a synthetic demo dataset |
-| 🏃 Lifestyle Tracking | Water (quick-add), activity with MET-based energy estimate, sleep with quality, weight with trend and optional profile update |
-| ⚙️ Data & Settings | Load sample data, export JSON/CSV, delete all data |
-
-## Project structure
+## Structure
 
 ```
-nutrilife-ai/
-├── app.py                    # Streamlit UI (all pages)
-├── nutrilife/
-│   ├── nutrition.py          # BMI, BMR, TDEE, targets, nutrient scaling, gap analysis, diet filters
-│   ├── db.py                 # SQLite storage layer (profile, meals, glucose, water, activity, sleep, weight, labs)
-│   ├── ocr.py                # Text extraction + lab parameter parsing and flagging
-│   ├── ml.py                 # Dataset building, preprocessing, model training/evaluation, prediction
-│   ├── recommend.py          # Food recommendation scoring and daily insights
-│   └── demo.py               # Sample data generator
-├── data/
-│   ├── foods.csv             # 69 foods (Indian + general), per-100 g values, serving size, GI, diet tag, allergens
-│   └── nutrilife.db          # Created automatically on first run
-├── samples/                  # Sample lab report (PNG + TXT) for OCR testing
-├── tests/test_nutrilife.py   # 17 unit tests
-├── .streamlit/config.toml    # Theme
-└── requirements.txt
+NutriLife_AI_V2/
+├── public/
+│   ├── index.html, style.css, app.js
+│   ├── nutrients.js, inference.js
+│   ├── data/foods.json, metrics.json
+│   ├── models/              # 8 native CatBoost JSON exports
+│   ├── manifest.json       # original preprocessing and calibration
+│   └── parity_tests.json   # synthetic software fixtures from Kaggle
+├── api/
+│   ├── chat.js             # Gemini chat + consent-based document extraction
+│   └── foods.js            # USDA search/detail proxy
+├── research/
+│   ├── models/             # 8 original joblib pipelines (not served publicly)
+│   └── legacy_foods.csv
+├── scripts/build.mjs, dev.mjs
+├── tests/inference.test.mjs
+├── package.json
+└── vercel.json
 ```
 
-## Key formulas
+## Testing
 
-- **BMI** = weight(kg) / height(m)²; Asian cut-offs (overweight ≥ 23, obese ≥ 27.5)
-- **BMR** (Mifflin-St Jeor) = 10W + 6.25H − 5A + 5 (male) / − 161 (female)
-- **Energy target** = BMR × activity factor (1.2 – 1.9) + goal adjustment (−400 / 0 / +300 kcal), with a floor of 1200/1500 kcal
-- **Protein** = 1.0 g/kg (1.2 when losing, 1.4 when gaining or very active) · **Fat** = 27% of energy · **Carbs** = remainder · **Fibre** = 14 g / 1000 kcal · **Water** ≈ 35 ml/kg
-- **Nutrients eaten** = per-100 g value × grams / 100 · **Glycemic load** = GI × carbs(g) / 100
-- **Activity energy** = MET × weight(kg) × hours
+`npm test` checks exact preprocessing/tree inference parity with all eight exported Kaggle fixtures, rejection of missing inputs, portion math, missing-value handling, USDA normalization and missing-key behavior. Browser smoke tests covered all nine screens, adding a meal, logging measured readings, local lab extraction, running the actual model, storage persistence and responsive desktop/mobile layout.
 
-## Notes and limitations
+The actual Gemini and USDA live provider calls need deployment credentials/network access to verify. The Vercel project has not been deployed by the author of this update.
 
-- Food values in `data/foods.csv` are approximate reference figures (per 100 g, as eaten); add rows to extend the database.
-- Lab ranges are taken from the report when printed; otherwise a typical adult range is shown and labelled "typical". Labs differ.
-- ML predictions are experimental estimates whose quality depends on the amount and quality of data, not medical forecasts.
-- All data stays local in `data/nutrilife.db`. Set the `NUTRILIFE_DB` environment variable to use a different database file.
+## Privacy and data sources
+
+- The personal workspace uses localStorage and has no account, cloud database or synchronization. Browser storage is **not encrypted**; use a private browser profile and export/deletion controls.
+- Gemini transmits only explicitly submitted chat messages or a user-consented redacted report. Google processes these requests under its service terms. Do not send identifying or sensitive information.
+- **CGMacros:** Gutierrez-Osuna, Kerr, Mortazavi & Das (2025), [CGMacros: a scientific dataset for personalized nutrition and diet monitoring](https://doi.org/10.13026/3z8q-x658), PhysioNet, v1.0.0. Dataset license: CC BY-NC-SA 4.0. This package is for noncommercial research/education; review the dataset and model redistribution conditions before commercial use or public redistribution.
+- **USDA SR28:** USDA Agricultural Research Service, [National Nutrient Database for Standard Reference, Release 28](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/methods-and-application-of-food-composition-laboratory/mafcl-site-pages/sr11-sr28). The offline 36-food subset preserves per-100 g reported values and original NDB identifiers from [the mirrored SR28 abbreviated CSV](https://github.com/buswedg/dataquest/blob/d13f56a1b8b7f9cf48197962858637c149f47107/Data%20Analysis%20with%20Pandas/Dataframe%20Basics/data/food_info.csv). Missing values are preserved. No mixing data from different recipes/preparations.
+- **Live lookup:** [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/). FoodData Central data are public domain. Food values are descriptive references, not measurements of an individual's meal; recipe, preparation and brand change nutrient composition.
+- **Legacy local foods:** [NutriLife original catalog](https://github.com/iamjagritiyadav/nutrilife-ai/blob/main/data/foods.csv), approximate macros per 100 g; unverified tags are not allergy-safety guarantees.
+
+**Author:** Jagriti Yadav

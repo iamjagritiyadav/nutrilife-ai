@@ -1,0 +1,865 @@
+{
+  "project": "NutriLife AI",
+  "model_version": "2.0",
+  "algorithm": "CatBoost",
+  "dataset": "CGMacros v1.0.0",
+  "dataset_url": "https://physionet.org/content/cgmacros/1.0.0/",
+  "dataset_license": "CC BY-NC-SA 4.0",
+  "purpose": "Experimental research and education",
+  "clinical_validation": false,
+  "training_samples": 450,
+  "training_participants": 19,
+  "calibration_samples": 206,
+  "test_samples": 156,
+  "evaluation": "Retrospective participant-disjoint benchmark",
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.6.1",
+    "catboost": "1.2.10",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "joblib": "1.6.0"
+  },
+  "models": {
+    "peak_rise_A": {
+      "target": "peak_rise",
+      "version": "A - Basic",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type"
+      ],
+      "dataset": "V1",
+      "error_margin": 59.32898804250706,
+      "nominal_coverage": 0.9,
+      "joblib": "models/peak_rise_A.joblib",
+      "catboost_json": "models/peak_rise_A.json",
+      "unit": "mg/dL",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "peak_rise_B": {
+      "target": "peak_rise",
+      "version": "B - Premeal glucose",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type",
+        "baseline_glucose"
+      ],
+      "dataset": "V1",
+      "error_margin": 60.45535572323119,
+      "nominal_coverage": 0.9,
+      "joblib": "models/peak_rise_B.joblib",
+      "catboost_json": "models/peak_rise_B.json",
+      "unit": "mg/dL",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour",
+          "baseline_glucose"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666,
+          92.23333333333335
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962,
+          97.16414814814816
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984,
+          30.2779094566397
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "numeric__baseline_glucose",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "peak_rise_C": {
+      "target": "peak_rise",
+      "version": "C - Lab profile",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type",
+        "hba1c",
+        "fasting_glucose"
+      ],
+      "dataset": "V1",
+      "error_margin": 44.937898059395984,
+      "nominal_coverage": 0.9,
+      "joblib": "models/peak_rise_C.joblib",
+      "catboost_json": "models/peak_rise_C.json",
+      "unit": "mg/dL",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour",
+          "hba1c",
+          "fasting_glucose"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666,
+          5.8,
+          112.0
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962,
+          5.992444444444446,
+          116.33777777777777
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984,
+          0.7803337051275081,
+          23.32564910506971
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "numeric__hba1c",
+          "numeric__fasting_glucose",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "peak_rise_D": {
+      "target": "peak_rise",
+      "version": "D - Full profile",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type",
+        "baseline_glucose",
+        "hba1c",
+        "fasting_glucose"
+      ],
+      "dataset": "V1",
+      "error_margin": 45.228410453211794,
+      "nominal_coverage": 0.9,
+      "joblib": "models/peak_rise_D.joblib",
+      "catboost_json": "models/peak_rise_D.json",
+      "unit": "mg/dL",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour",
+          "baseline_glucose",
+          "hba1c",
+          "fasting_glucose"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666,
+          92.23333333333335,
+          5.8,
+          112.0
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962,
+          97.16414814814816,
+          5.992444444444446,
+          116.33777777777777
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984,
+          30.2779094566397,
+          0.7803337051275081,
+          23.32564910506971
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "numeric__baseline_glucose",
+          "numeric__hba1c",
+          "numeric__fasting_glucose",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "iauc_120_A": {
+      "target": "iauc_120",
+      "version": "A - Basic",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type"
+      ],
+      "dataset": "V1",
+      "error_margin": 5329.048008440261,
+      "nominal_coverage": 0.9,
+      "joblib": "models/iauc_120_A.joblib",
+      "catboost_json": "models/iauc_120_A.json",
+      "unit": "mg/dL*min",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "iauc_120_B": {
+      "target": "iauc_120",
+      "version": "B - Premeal glucose",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type",
+        "baseline_glucose"
+      ],
+      "dataset": "V1",
+      "error_margin": 5075.905687988268,
+      "nominal_coverage": 0.9,
+      "joblib": "models/iauc_120_B.joblib",
+      "catboost_json": "models/iauc_120_B.json",
+      "unit": "mg/dL*min",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour",
+          "baseline_glucose"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666,
+          92.23333333333335
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962,
+          97.16414814814816
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984,
+          30.2779094566397
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "numeric__baseline_glucose",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "iauc_120_C": {
+      "target": "iauc_120",
+      "version": "C - Lab profile",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type",
+        "hba1c",
+        "fasting_glucose"
+      ],
+      "dataset": "V1",
+      "error_margin": 3988.987358679744,
+      "nominal_coverage": 0.9,
+      "joblib": "models/iauc_120_C.joblib",
+      "catboost_json": "models/iauc_120_C.json",
+      "unit": "mg/dL*min",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour",
+          "hba1c",
+          "fasting_glucose"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666,
+          5.8,
+          112.0
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962,
+          5.992444444444446,
+          116.33777777777777
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984,
+          0.7803337051275081,
+          23.32564910506971
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "numeric__hba1c",
+          "numeric__fasting_glucose",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    },
+    "iauc_120_D": {
+      "target": "iauc_120",
+      "version": "D - Full profile",
+      "features": [
+        "calories",
+        "carbs",
+        "protein",
+        "fat",
+        "fiber",
+        "age",
+        "gender",
+        "bmi",
+        "hour",
+        "meal_type",
+        "baseline_glucose",
+        "hba1c",
+        "fasting_glucose"
+      ],
+      "dataset": "V1",
+      "error_margin": 4186.728652898215,
+      "nominal_coverage": 0.9,
+      "joblib": "models/iauc_120_D.joblib",
+      "catboost_json": "models/iauc_120_D.json",
+      "unit": "mg/dL*min",
+      "preprocessing": {
+        "numeric_features": [
+          "calories",
+          "carbs",
+          "protein",
+          "fat",
+          "fiber",
+          "age",
+          "bmi",
+          "hour",
+          "baseline_glucose",
+          "hba1c",
+          "fasting_glucose"
+        ],
+        "categorical_features": [
+          "gender",
+          "meal_type"
+        ],
+        "imputer_medians": [
+          575.0,
+          66.0,
+          22.0,
+          15.0,
+          4.0,
+          51.0,
+          30.94674189,
+          11.941666666666666,
+          92.23333333333335,
+          5.8,
+          112.0
+        ],
+        "scaler_mean": [
+          569.86,
+          56.964444444444446,
+          35.73555555555556,
+          21.906666666666666,
+          4.453333333333333,
+          47.74888888888889,
+          30.978298208955554,
+          12.586962962962962,
+          97.16414814814816,
+          5.992444444444446,
+          116.33777777777777
+        ],
+        "scaler_scale": [
+          292.6207411954556,
+          29.66956656654953,
+          25.82262277371492,
+          16.160072882123877,
+          5.025605546708885,
+          11.438397755362267,
+          5.552374517233156,
+          4.360152524357984,
+          30.2779094566397,
+          0.7803337051275081,
+          23.32564910506971
+        ],
+        "categories": [
+          [
+            "F",
+            "M"
+          ],
+          [
+            "breakfast",
+            "dinner",
+            "lunch",
+            "snack"
+          ]
+        ],
+        "transformed_features": [
+          "numeric__calories",
+          "numeric__carbs",
+          "numeric__protein",
+          "numeric__fat",
+          "numeric__fiber",
+          "numeric__age",
+          "numeric__bmi",
+          "numeric__hour",
+          "numeric__baseline_glucose",
+          "numeric__hba1c",
+          "numeric__fasting_glucose",
+          "categorical__gender_F",
+          "categorical__gender_M",
+          "categorical__meal_type_breakfast",
+          "categorical__meal_type_dinner",
+          "categorical__meal_type_lunch",
+          "categorical__meal_type_snack"
+        ]
+      }
+    }
+  }
+}
