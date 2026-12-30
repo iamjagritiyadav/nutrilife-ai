@@ -1,111 +1,246 @@
-# NutriLife AI 3.0
+<div align="center">
 
-**A conversation-first nutrition and wellness dashboard with experimental meal-response ML.**
+# NutriLife AI
 
-Describe what you ate or plan to eat in English, Hindi or Hinglish. NutriLife matches foods, estimates portions, calculates nutrients, explores glucose-response research and offers contextual nutrition guidance — without asking for glucose readings at every meal.
+### AI-Powered Personalized Nutrition and Glucose Response Intelligence
 
-> Nonclinical research prototype. This is not a glucose monitor, diagnostic tool, or dietary treatment for diabetes. Never use model estimates to decide food safety, change medication or replace glucose testing. Individual diabetes care and dietary changes should be discussed with a qualified healthcare team.
+*Turning everyday meals into actionable nutritional insights through machine learning and conversational AI.*
 
-## How it works
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![CatBoost](https://img.shields.io/badge/CatBoost-FFCC00?style=for-the-badge&logoColor=black)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-1. **Set up your profile once:** age, height, weight, calculated BMI, supported dataset sex category, optional existing health conditions and previously measured lab values. Profile persists locally. Research mode requires one-time opt-in; nutrition works without it.
-2. **Describe a meal:** already eaten or planned. Local text matching works without an API; optional Gemini interpretation accepts natural language and a meal photo. Review transparent portion estimates. If a food cannot be matched, search USDA and select a reference without manually entering nutrients.
-3. **Automatic nutrition:** calories, macros and available micronutrients from the 104-food local catalog and USDA FoodData Central. Unknown nutrients stay unknown, not zero.
-4. **Experimental peak-rise range:** CatBoost A uses meal macros, age, sex, BMI and meal time without glucose input. C uses optional verified HbA1c and fasting glucose. Historical/random values are never substituted for pre-meal glucose. Unknown foods, incomplete nutrients and out-of-range inputs suppress the estimate.
-5. **Gemini on the dashboard:** floating, meal-aware assistant, practical nonrestrictive nutrition ideas, and daily contextual summaries. Meal context is sent only when the user submits a chat; diagnosed conditions are shared only by explicit choice. No numerical disease-risk corrections, diagnoses or medical prescriptions.
-6. **Daily insights:** confirm eaten meals together, track nutrient totals and past research estimates separately from measured glucose history. Planned meals remain outside the diary until confirmed eaten. Optional lab report extraction, measured readings and lifestyle journals remain available.
+![Domain](https://img.shields.io/badge/Domain-HealthTech%20%26%20Applied%20AI-green)
+![Models](https://img.shields.io/badge/ML%20Models-8-blue)
+![Deployment](https://img.shields.io/badge/Deployment-Vercel-success)
+![Status](https://img.shields.io/badge/Status-MVP%20Deployed-success)
 
-## Model applicability and uncertainty
+**Developed by Jagriti Yadav**
 
-The research models do **not** contain diagnosed disease status, medications, activity context or recipe-level variability as predictive features. The profile records conditions for context, not to invent condition-specific multipliers. The no-measurement model has a mean absolute error of approximately 34.7 mg/dL on seven held-out subjects and broad empirical intervals. The model is not clinically or externally validated, and real responses can lie outside the displayed range. No safe/unsafe food labels or guaranteed glucose reductions are produced. See [CDC diabetes meal planning](https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html) for general education.
+[Overview](#1-overview) •
+[Architecture](#3-system-architecture) •
+[Model Performance](#4-model-development-and-performance) •
+[Deployment](#7-deployment)
 
-## Model development
+</div>
 
-Source: [CGMacros v1.0.0](https://physionet.org/content/cgmacros/1.0.0/), a pilot multimodal nutrition/CGM dataset.
+---
 
-| Data partition | Meals | Participants |
-| --- | ---: | ---: |
-| Training | 450 | 19 |
-| Calibration | 206 | 8 |
-| Test benchmark | 156 | 7 |
-| Total strict dataset | 812 | 34 |
+## 1. Overview
 
-Participant IDs do not overlap between partitions. More data were investigated in a sensitivity analysis; the stricter V1 dataset was retained. Eight CatBoost pipelines (two targets × four input profiles) were exported from the Kaggle notebook.
+NutriLife AI is an intelligent nutrition and wellness platform designed to make daily meal analysis accessible through natural-language interaction.
 
-### Peak-rise retrospective benchmark
+The platform combines **CatBoost regression models**, food composition databases and Gemini-powered assistance to analyze consumed or planned meals, calculate nutritional intake and explore potential postprandial glucose responses.
 
-| Input configuration | MAE (mg/dL) | R² | Interval coverage |
-| --- | ---: | ---: | ---: |
-| A — Basic | 34.71 | 0.1124 | 80.77% |
-| B — Premeal glucose | 30.80 | 0.3197 | 83.97% |
-| C — Lab profile | 31.93 | 0.2870 | 78.21% |
-| D — Full profile | 30.83 | 0.3196 | 78.21% |
+Instead of manually entering every nutrient or glucose measurement, users create a profile once and describe their meals in everyday language. NutriLife calculates the available nutritional values, estimates an experimental glucose-response range and offers contextual nutrition education.
 
-R² is not classification accuracy. Historical interval coverage was below the nominal calibration level of 90%; the intervals are not guaranteed for new participants. The test set was inspected during development, so this is a retrospective benchmark, not a fresh external validation. Nutrients, demographics and measured glucose/lab inputs are incomplete proxies for individual response; clinical-use claims are unsupported.
+The system explores applications in preventive wellness, nutritional awareness and personalized nutrition research, including research relevant to diabetes.
 
-The uploaded ZIP contained model JSON files, joblib pipelines, preprocessing configuration and prediction fixtures but no populated metrics CSV files. The aggregate metrics in `public/data/metrics.json` are transcribed from the notebook output provided by the project owner; the numerical feature-importance scores were not available, only leading-feature rankings from the chart. The code never fabricates estimates for missing measurements.
+**Keywords:** Applied AI, HealthTech, Machine Learning, Nutritional Intelligence, Glucose Response Modeling, Generative AI, Personalized Wellness.
 
-## Deploy on Vercel
+---
 
-1. Extract the ZIP. Copy its contents (including `package.json`, `vercel.json`, `public/`, `api/` and `scripts/`) into the root of the existing GitHub repository, replacing the obsolete Streamlit app. Preserve `.git` and commit history. Remove the old `app.py`, `requirements.txt`, `packages.txt`, `.streamlit/`, and obsolete Python code if not retaining it for historical reference.
-2. In Vercel, import the updated repo or redeploy the existing project. Use **Framework Preset: Other**, root directory `./`, build command `npm run build`, output directory `dist`. The supplied `vercel.json` also declares the build and output settings.
-3. In the Vercel project, open **Settings → Environment Variables** and add:
-   - `GEMINI_API_KEY` — your private [Google AI Studio API key](https://aistudio.google.com/apikey). Required for Gemini chat and optional report extraction.
-   - `GEMINI_MODEL` — optional explicit available Gemini model name. If omitted, the backend selects an available stable Flash model using Google's Models API.
-   - `GEMINI_ACCESS_CODE` — optional shared code to protect AI access on a public demo. Recommended if the site is public; the frontend asks for the code only when configured.
-   - `USDA_API_KEY` — optional [USDA FoodData Central API key](https://fdc.nal.usda.gov/api-guide/). Without this key, the public demo key is used with tighter limits; the local catalog works without it.
-4. Redeploy after setting variables. The dashboard and model inference work even with no API keys. Gemini and USDA errors are reported clearly.
+## 2. Core Capabilities
 
-No API key belongs in GitHub, `public/`, or the browser. The AI endpoint has basic per-instance throttling and request limits, but this is not a distributed authentication or rate-limiting system. For broader public use, use access control, provider quota/billing limits and a shared rate limiter. Do not publish raw participant data.
+| Module | Functionality |
+|---|---|
+| User Profiling | Saved age, height, weight, calculated BMI and optional health history |
+| Conversational Meal Analysis | English, Hindi and Hinglish meal input with optional image upload |
+| Nutrition Intelligence | Automatic analysis of calories, macronutrients and available micronutrients |
+| Glucose Response Modeling | Experimental two-hour peak-rise estimation without requiring a glucose reading for each meal |
+| Meal Planning | Analyze a proposed meal before eating and explore general balanced-meal ideas |
+| Gemini Assistant | Context-aware floating AI assistant integrated into the dashboard |
+| Daily Wellness Analytics | Confirmed meal history, nutrient totals and weekly intake visualization |
+| Health Records | Optional lab reports, measured glucose history and lifestyle logging |
 
-## Local development (optional; Node.js only)
+### Example Interaction
+
+> I had two parathas and a cup of chai for breakfast.
+
+NutriLife identifies reference foods, estimates portions, calculates nutrition, evaluates the applicable research model and presents contextual meal insights. Planned meals are not added to daily intake until confirmed as eaten.
+
+---
+
+## 3. System Architecture
+
+```mermaid
+flowchart LR
+    A["Saved User Profile"] --> E["CatBoost Research Model"]
+    B["Meal Text / Photo"] --> C["Food and Portion Identification"]
+    C --> D["Nutrient Calculation"]
+    F["Local Catalog / USDA"] --> D
+    D --> E
+    D --> G["Nutrition Dashboard"]
+    E --> H["Experimental Glucose Range"]
+    D --> I["Contextual Gemini Assistant"]
+    G --> J["Confirmed Meal History"]
+    H --> J
+
+    style A fill:#F1F5F9,stroke:#64748B,color:#334155
+    style B fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
+    style C fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    style D fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    style E fill:#FEF3C7,stroke:#D97706,color:#78350F
+    style F fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E
+    style G fill:#D1FAE5,stroke:#059669,color:#064E3B
+    style H fill:#FEF3C7,stroke:#D97706,color:#78350F
+    style I fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    style J fill:#D1FAE5,stroke:#059669,color:#064E3B
+```
+
+The ML models perform numerical glucose-response estimation, while Gemini supports meal interpretation and conversational education. Food values are calculated from reference data rather than generated arbitrarily by the LLM.
+
+---
+
+## 4. Model Development and Performance
+
+The models were trained and evaluated on Kaggle using the [CGMacros dataset](https://physionet.org/content/cgmacros/1.0.0/), which contains continuous glucose monitoring and recorded meal information.
+
+### Dataset Engineering
+
+| Dataset Metric | Value |
+|---|---:|
+| Original Records | 687,580 |
+| Original Meal Events | 1,706 |
+| Original Participants | 45 |
+| Curated Meal Samples | 812 |
+| Curated Participants | 34 |
+| Training Samples | 450 |
+| Calibration Samples | 206 |
+| Testing Samples | 156 |
+| Participant Leakage | 0 |
+
+### Model Architecture
+
+Eight CatBoost regression models were developed across two prediction targets:
+
+- Peak glucose rise within 120 minutes.
+- Positive incremental area under the glucose curve (iAUC).
+
+| Configuration | Input Features |
+|---|---|
+| Model A — Basic | Meal nutrients, age, sex, BMI, meal timing |
+| Model B — Premeal | Basic features + measured premeal glucose |
+| Model C — Lab Profile | Basic features + HbA1c and fasting glucose |
+| Model D — Full Profile | Lab profile + measured premeal glucose |
+
+The daily meal dashboard uses **Model A by default** and **Model C when optional verified lab values are available**. Models B and D remain available in the research interface.
+
+### Peak Glucose Rise — Test Evaluation
+
+| Model | MAE (mg/dL) | RMSE (mg/dL) | R² | Observed Interval Coverage |
+|---|---:|---:|---:|---:|
+| Basic (A) | 34.71 | 46.81 | 0.1124 | 80.77% |
+| Premeal (B) | 30.80 | 40.99 | 0.3197 | 83.97% |
+| Lab Profile (C) | 31.93 | 41.96 | 0.2870 | 78.21% |
+| Full Profile (D) | 30.83 | 40.99 | 0.3196 | 78.21% |
+
+*Retrospective evaluation on 156 meals from seven held-out participants. The test set was examined during development; this is not independent clinical validation. Observed coverage was below the nominal 90% calibration target; empirical intervals do not guarantee individual coverage.*
+
+[Model Artifacts](public/models/) • [Preprocessing Configuration](public/manifest.json) • [Evaluation Metrics](public/data/metrics.json)
+
+---
+
+## 5. Technology Stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=python,sklearn,js,html,css,nodejs,github,vercel&perline=8" alt="Technology Stack"/>
+
+</div>
+
+| Technology | Application |
+|---|---|
+| Python / Scikit-learn | Data engineering, preprocessing and model evaluation |
+| CatBoost | Glucose-response regression |
+| Gemini API | Meal interpretation, contextual assistant and optional report extraction |
+| USDA FoodData Central | Food composition and nutrient lookup |
+| JavaScript / HTML / CSS | Responsive dashboard and browser-based inference |
+| Node.js | Serverless API integration |
+| localStorage | Local user profiles and meal history |
+| Kaggle | Training and experimentation |
+| Vercel | Web deployment |
+
+---
+
+## 6. Application Interface
+
+The responsive dashboard follows a meal-first workflow:
+
+1. Complete the user profile once.
+2. Describe an eaten or planned meal.
+3. Review the identified foods and estimated portions.
+4. Explore nutrition, experimental glucose-response results and contextual Gemini guidance.
+5. Confirm eaten meals to update daily and weekly analytics.
+
+The application supports 104 built-in foods, 40 nutrient fields and optional USDA lookup. Unavailable nutrient values remain explicitly unknown.
+
+---
+
+## 7. Deployment
+
+| Component | Implementation |
+|---|---|
+| Web Application | Vercel |
+| AI Integration | Google Gemini API |
+| ML Inference | Local browser-based CatBoost |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Software Tests | 19 passed |
+
+**[Vercel Deployment](https://vercel.com/jagriti-yadavs-projects/nutrilife-ai/34q4bzmVaegDcXAd5cdReBqFw81n)**
+
+### Run Locally
 
 ```bash
+git clone https://github.com/iamjagritiyadav/nutrilife-ai.git
+cd nutrilife-ai
 npm install
 npm run dev
-# Open http://localhost:4173
+```
+
+Open `http://localhost:4173`.
+
+### Environment Variables
+
+Configure the following in Vercel or a local `.env.local` file using [the example](.env.example):
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Gemini assistant and optional AI extraction |
+| `USDA_API_KEY` | Optional expanded food database access |
+| `GEMINI_MODEL` | Optional Gemini model selection |
+| `GEMINI_ACCESS_CODE` | Optional shared access code for public demos |
+
+```bash
 npm test
 npm run build
 ```
 
-Copy `.env.example` to `.env.local` to configure local APIs. No Python runtime, Streamlit server or model retraining is required to run the dashboard.
+Keep API keys server-side and out of the repository. The core nutrition dashboard and local model inference do not require Gemini. Live provider functionality depends on valid API credentials and available quotas.
 
-## Structure
+---
 
-```
-NutriLife_AI_V3/
-├── public/
-│   ├── index.html, style.css, app.js
-│   ├── nutrients.js, inference.js, smart-meal.js
-│   ├── data/foods.json, metrics.json
-│   ├── models/              # 8 native CatBoost JSON exports
-│   ├── manifest.json       # original preprocessing and calibration
-│   └── parity_tests.json   # synthetic software fixtures from Kaggle
-├── api/
-│   ├── chat.js             # Gemini chat + consent-based meal/photo/report extraction
-│   └── foods.js            # USDA search/detail proxy
-├── research/
-│   ├── models/             # 8 original joblib pipelines (not served publicly)
-│   └── legacy_foods.csv
-├── scripts/build.mjs, dev.mjs
-├── tests/                  # inference & smart meal tests
-├── package.json
-└── vercel.json
-```
+## 8. Research Scope and Data Sources
 
-## Testing
+NutriLife AI is a nonclinical research and wellness MVP. Its glucose-response estimates are not measurements, diagnoses, or evidence that a meal is safe for an individual. The models do not include disease status, medications or all factors affecting glucose response; they should not replace glucose testing or professional care.
 
-`npm test` checks exact preprocessing/tree inference parity with all eight exported Kaggle fixtures, rejection of missing inputs, portion math, missing-value handling, USDA normalization and missing-key behavior. The updated suite adds Hindi/Hinglish meal parsing, unmatched food handling, actual no-glucose model inference, verified optional lab selection and mocked Gemini structured meal extraction. Browser smoke tests verify one-time profile persistence, automatic meal analysis, real local model inference, confirmed versus planned meals, contextual floating assistant and responsive layout. A/B/C/D model JSONs are unchanged.
+Profiles and history are stored in browser localStorage, which is not encrypted. Gemini receives explicitly submitted content and meal context; health conditions are shared only by choice.
 
-Actual Gemini and USDA live provider calls require configured credentials and network access. Mocked provider tests do not constitute live verification. Existing Vercel configuration is unchanged.
+- [CGMacros v1.0.0](https://physionet.org/content/cgmacros/1.0.0/) — CGM and meal-response research; CC BY-NC-SA 4.0.
+- [USDA FoodData Central](https://fdc.nal.usda.gov/) — Food composition references.
+- [Legacy NutriLife food catalog](research/legacy_foods.csv) — Approximate local food composition values.
+- [USDA Standard Reference Release 28](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/methods-and-application-of-food-composition-laboratory/mafcl-site-pages/sr11-sr28) — Offline nutrient reference subset.
 
-## Privacy and data sources
+---
 
-- The personal workspace uses localStorage and has no account, cloud database or synchronization. Browser storage is **not encrypted**; use a private browser profile and export/deletion controls.
-- Gemini receives opted-in food descriptions/photos for parsing, submitted messages with the meal/daily nutrition summary, and explicitly consented redacted documents or selected conditions. Profile measurements, full health notes and lab values are not automatically sent. Google processes these requests under its service terms. Avoid identifying or sensitive content. USDA search sends only the queried food phrase.
-- **CGMacros:** Gutierrez-Osuna, Kerr, Mortazavi & Das (2025), [CGMacros: a scientific dataset for personalized nutrition and diet monitoring](https://doi.org/10.13026/3z8q-x658), PhysioNet, v1.0.0. Dataset license: CC BY-NC-SA 4.0. This package is for noncommercial research/education; review the dataset and model redistribution conditions before commercial use or public redistribution.
-- **USDA SR28:** USDA Agricultural Research Service, [National Nutrient Database for Standard Reference, Release 28](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/methods-and-application-of-food-composition-laboratory/mafcl-site-pages/sr11-sr28). The offline 36-food subset preserves per-100 g reported values and original NDB identifiers from [the mirrored SR28 abbreviated CSV](https://github.com/buswedg/dataquest/blob/d13f56a1b8b7f9cf48197962858637c149f47107/Data%20Analysis%20with%20Pandas/Dataframe%20Basics/data/food_info.csv). Missing values are preserved. No mixing data from different recipes/preparations.
-- **Live lookup:** [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/). FoodData Central data are public domain. Food values are descriptive references, not measurements of an individual's meal; recipe, preparation and brand change nutrient composition.
-- **Legacy local foods:** [NutriLife original catalog](https://github.com/iamjagritiyadav/nutrilife-ai/blob/main/data/foods.csv), approximate macros per 100 g; unverified tags are not allergy-safety guarantees.
+<div align="center">
 
-**Author:** Jagriti Yadav
+### Developed by Jagriti Yadav
+
+*Making nutrition intelligence more accessible through machine learning, conversational AI and human-centered wellness technology.*
+
+</div>
