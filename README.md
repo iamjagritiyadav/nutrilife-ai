@@ -1,22 +1,23 @@
-# NutriLife AI 2.0
+# NutriLife AI 3.0
 
-**A local-first nutrition and wellness dashboard with experimental post-meal glucose-response research.**
+**A conversation-first nutrition and wellness dashboard with experimental meal-response ML.**
 
-NutriLife AI tracks daily food intake, 40 nutrient fields, measured glucose, lifestyle entries and user-verified lab reports. It includes an optional Gemini educational assistant and eight locally executed CatBoost regression models trained on CGMacros.
+Describe what you ate or plan to eat in English, Hindi or Hinglish. NutriLife matches foods, estimates portions, calculates nutrients, explores glucose-response research and offers contextual nutrition guidance — without asking for glucose readings at every meal.
 
-> Research prototype, not a medical device. Glucose simulations are hypothetical, not measurements or personalized medical predictions. Never use them to decide whether a food is safe, change medication, or replace a glucose test. No clinical or external validation has been performed.
+> Nonclinical research prototype. This is not a glucose monitor, diagnostic tool, or dietary treatment for diabetes. Never use model estimates to decide food safety, change medication or replace glucose testing. Individual diabetes care and dietary changes should be discussed with a qualified healthcare team.
 
-## Features
+## How it works
 
-- **Dashboard:** daily nutrient totals, seven-day trends, macro composition, food diary and wellness highlights.
-- **Food diary:** 104 local foods (68 approximate legacy food entries and 36 USDA SR28 reference foods), searchable categories and nutrient sorting, custom foods and exact gram-based portion scaling. Live USDA FoodData Central lookup expands the catalog.
-- **Macro and micronutrient analysis:** vitamins, minerals, fats and other components, visible data completeness; unknown values are never silently treated as zero.
-- **Glucose journal:** user-entered measured readings with context and an actual-reading history chart, separate from research outputs.
-- **Lifestyle diary:** water, sleep, activity and weight logs.
-- **Lab reports:** manual entry, limited local text parser, optional Gemini text/image/PDF extraction with explicit consent and editable verification. No automatic diagnosis.
-- **Gemini assistant:** general nutrition education through a server-side endpoint; no personal diary context is sent automatically.
-- **Research lab:** peak-rise and positive 120-minute iAUC simulations across four input configurations. Empirical uncertainty and retrospective performance are displayed.
-- **Data controls:** sample workspace, empty personal workspace, export local JSON and delete local records.
+1. **Set up your profile once:** age, height, weight, calculated BMI, supported dataset sex category, optional existing health conditions and previously measured lab values. Profile persists locally. Research mode requires one-time opt-in; nutrition works without it.
+2. **Describe a meal:** already eaten or planned. Local text matching works without an API; optional Gemini interpretation accepts natural language and a meal photo. Review transparent portion estimates. If a food cannot be matched, search USDA and select a reference without manually entering nutrients.
+3. **Automatic nutrition:** calories, macros and available micronutrients from the 104-food local catalog and USDA FoodData Central. Unknown nutrients stay unknown, not zero.
+4. **Experimental peak-rise range:** CatBoost A uses meal macros, age, sex, BMI and meal time without glucose input. C uses optional verified HbA1c and fasting glucose. Historical/random values are never substituted for pre-meal glucose. Unknown foods, incomplete nutrients and out-of-range inputs suppress the estimate.
+5. **Gemini on the dashboard:** floating, meal-aware assistant, practical nonrestrictive nutrition ideas, and daily contextual summaries. Meal context is sent only when the user submits a chat; diagnosed conditions are shared only by explicit choice. No numerical disease-risk corrections, diagnoses or medical prescriptions.
+6. **Daily insights:** confirm eaten meals together, track nutrient totals and past research estimates separately from measured glucose history. Planned meals remain outside the diary until confirmed eaten. Optional lab report extraction, measured readings and lifestyle journals remain available.
+
+## Model applicability and uncertainty
+
+The research models do **not** contain diagnosed disease status, medications, activity context or recipe-level variability as predictive features. The profile records conditions for context, not to invent condition-specific multipliers. The no-measurement model has a mean absolute error of approximately 34.7 mg/dL on seven held-out subjects and broad empirical intervals. The model is not clinically or externally validated, and real responses can lie outside the displayed range. No safe/unsafe food labels or guaranteed glucose reductions are produced. See [CDC diabetes meal planning](https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html) for general education.
 
 ## Model development
 
@@ -72,36 +73,36 @@ Copy `.env.example` to `.env.local` to configure local APIs. No Python runtime, 
 ## Structure
 
 ```
-NutriLife_AI_V2/
+NutriLife_AI_V3/
 ├── public/
 │   ├── index.html, style.css, app.js
-│   ├── nutrients.js, inference.js
+│   ├── nutrients.js, inference.js, smart-meal.js
 │   ├── data/foods.json, metrics.json
 │   ├── models/              # 8 native CatBoost JSON exports
 │   ├── manifest.json       # original preprocessing and calibration
 │   └── parity_tests.json   # synthetic software fixtures from Kaggle
 ├── api/
-│   ├── chat.js             # Gemini chat + consent-based document extraction
+│   ├── chat.js             # Gemini chat + consent-based meal/photo/report extraction
 │   └── foods.js            # USDA search/detail proxy
 ├── research/
 │   ├── models/             # 8 original joblib pipelines (not served publicly)
 │   └── legacy_foods.csv
 ├── scripts/build.mjs, dev.mjs
-├── tests/inference.test.mjs
+├── tests/                  # inference & smart meal tests
 ├── package.json
 └── vercel.json
 ```
 
 ## Testing
 
-`npm test` checks exact preprocessing/tree inference parity with all eight exported Kaggle fixtures, rejection of missing inputs, portion math, missing-value handling, USDA normalization and missing-key behavior. Browser smoke tests covered all nine screens, adding a meal, logging measured readings, local lab extraction, running the actual model, storage persistence and responsive desktop/mobile layout.
+`npm test` checks exact preprocessing/tree inference parity with all eight exported Kaggle fixtures, rejection of missing inputs, portion math, missing-value handling, USDA normalization and missing-key behavior. The updated suite adds Hindi/Hinglish meal parsing, unmatched food handling, actual no-glucose model inference, verified optional lab selection and mocked Gemini structured meal extraction. Browser smoke tests verify one-time profile persistence, automatic meal analysis, real local model inference, confirmed versus planned meals, contextual floating assistant and responsive layout. A/B/C/D model JSONs are unchanged.
 
-The actual Gemini and USDA live provider calls need deployment credentials/network access to verify. The Vercel project has not been deployed by the author of this update.
+Actual Gemini and USDA live provider calls require configured credentials and network access. Mocked provider tests do not constitute live verification. Existing Vercel configuration is unchanged.
 
 ## Privacy and data sources
 
 - The personal workspace uses localStorage and has no account, cloud database or synchronization. Browser storage is **not encrypted**; use a private browser profile and export/deletion controls.
-- Gemini transmits only explicitly submitted chat messages or a user-consented redacted report. Google processes these requests under its service terms. Do not send identifying or sensitive information.
+- Gemini receives opted-in food descriptions/photos for parsing, submitted messages with the meal/daily nutrition summary, and explicitly consented redacted documents or selected conditions. Profile measurements, full health notes and lab values are not automatically sent. Google processes these requests under its service terms. Avoid identifying or sensitive content. USDA search sends only the queried food phrase.
 - **CGMacros:** Gutierrez-Osuna, Kerr, Mortazavi & Das (2025), [CGMacros: a scientific dataset for personalized nutrition and diet monitoring](https://doi.org/10.13026/3z8q-x658), PhysioNet, v1.0.0. Dataset license: CC BY-NC-SA 4.0. This package is for noncommercial research/education; review the dataset and model redistribution conditions before commercial use or public redistribution.
 - **USDA SR28:** USDA Agricultural Research Service, [National Nutrient Database for Standard Reference, Release 28](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/methods-and-application-of-food-composition-laboratory/mafcl-site-pages/sr11-sr28). The offline 36-food subset preserves per-100 g reported values and original NDB identifiers from [the mirrored SR28 abbreviated CSV](https://github.com/buswedg/dataquest/blob/d13f56a1b8b7f9cf48197962858637c149f47107/Data%20Analysis%20with%20Pandas/Dataframe%20Basics/data/food_info.csv). Missing values are preserved. No mixing data from different recipes/preparations.
 - **Live lookup:** [USDA FoodData Central API](https://fdc.nal.usda.gov/api-guide/). FoodData Central data are public domain. Food values are descriptive references, not measurements of an individual's meal; recipe, preparation and brand change nutrient composition.

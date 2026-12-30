@@ -1,5 +1,6 @@
 import {NUTRIENTS,scaleNutrients,summarizeMeals} from './nutrients.js';
 import {predict} from './inference.js';
+import {parseLocalMeal,normalizeParsedMeal,calculateMeal,mealBmi,profileReady,makeModelInput,mealType,inferMealTime,mealIdeas} from './smart-meal.js';
 const $=s=>document.querySelector(s);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,dec=1)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('en-IN',{maximumFractionDigits:dec}):'—';
@@ -9,7 +10,8 @@ const shiftDay=(day,offset)=>{const d=new Date(day+'T12:00:00');d.setDate(d.getD
 const timeNow=()=>new Date().toTimeString().slice(0,5);
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const titleCase=s=>s?String(s)[0].toUpperCase()+String(s).slice(1):'';
-const pages=[['overview','▦','Overview'],['food','◉','Food diary'],['nutrition','▤','Nutrient analysis'],['glucose','◈','Glucose journal'],['research','⌁','Research lab'],['lifestyle','◴','Lifestyle'],['reports','▧','Lab reports'],['assistant','✧','AI assistant'],['settings','⚙','Settings']];
+const pages=[['overview','▦','Daily wellness'],['profile','◈','My profile'],['food','◉','Food diary'],['nutrition','▤','Nutrient analysis'],['settings','⚙','Settings']];
+const allPages=[...pages,['glucose','◈','Measured glucose'],['research','⌁','Model research'],['lifestyle','◴','Lifestyle'],['reports','▧','Lab reports']];
 const icons={Grains:'🌾',Pulses:'🌱',Dairy:'🥛',Protein:'🍳',Vegetables:'🥬',Fruits:'🍎','Nuts & Seeds':'🥜',Fats:'🫒',Snacks:'🥨',Beverages:'☕',Supplements:'🥣','USDA foods':'🥗',Custom:'🥗'};
 const foodIcon=f=>icons[f.category]||'🥗';
 const foodDb=await fetch('/data/foods.json').then(r=>r.json());
@@ -19,7 +21,7 @@ const fixtures=await fetch('/parity_tests.json').then(r=>r.json());
 const key='nutrilife-ai-v2-state';
 let day=today(),page='overview',selectedFood=null,query='',category='',foodSort='',dietFilter='',foodMode='local',usdaFoods=[],usdaStatus='',nutrientTab='All',researchVariant='A',researchTarget='peak_rise',researchValues={},researchResult=null,researchBusy=false,reportDraft=[],chatMessages=[],chatBusy=false,chatStatus=null,chatError='',accessCode='',reportError='',reportBusy=false;
 const modelCache=new Map();
-function blankState(mode='personal'){return {schema:2,mode,profile:{name:'My workspace'},meals:[],customFoods:[],glucose:[],lifestyle:[],reports:[]}}
+function blankState(mode='personal'){return {schema:2,mode,profile:{name:'My workspace'},meals:[],customFoods:[],glucose:[],lifestyle:[],reports:[],mealAssessments:[]}}
 function makeDemo(){
  const s=blankState('demo');s.profile.name='Sample workspace';
  const samples=[['sr-8120',45,'breakfast','08:00'],['sr-1211',200,'breakfast','08:05'],['sr-9040',110,'breakfast','08:10'],['sr-20445',175,'lunch','13:10'],['sr-16102',150,'lunch','13:10'],['sr-11458',100,'lunch','13:10'],['sr-1116',100,'lunch','13:15'],['sr-12061',25,'snack','16:10'],['sr-5064',120,'dinner','19:20'],['Chapati / roti (whole wheat)',80,'dinner','19:20']];
@@ -36,7 +38,7 @@ function makeDemo(){
  s.glucose=[{id:uid(),date:today(),time:'07:50',value:103,context:'Before meal',note:'Illustrative example'},{id:uid(),date:today(),time:'10:00',value:128,context:'After meal',note:'Illustrative example'},{id:uid(),date:today(),time:'15:10',value:136,context:'After meal',note:'Illustrative example'}];
  return s;
 }
-function loadState(){try{const value=JSON.parse(localStorage.getItem(key));if(value?.schema===2&&Array.isArray(value.meals))return value}catch{}return makeDemo()}
+function loadState(){try{const value=JSON.parse(localStorage.getItem(key));if(value?.schema===2&&Array.isArray(value.meals))return value}catch{}return blankState()}
 let state=loadState();
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('Storage unavailable. Changes may not persist.');}}
 let toastTimer;
@@ -185,15 +187,132 @@ function chat(){
 function settings(){
  return `${intro('Workspace settings','Manage your local data and optional API integrations.')}
  <div class="grid equal"><section class="card">${cardHead('Workspace profile','No account required. Logs are saved in this browser.')}<form id="profile-form" class="stack">${field('Workspace name',textInput('name',state.profile.name,'My workspace',true))}<button class="button primary" type="submit">Save profile</button></form><div class="notice section-gap">Browser storage is not encrypted or cloud-synced. Anyone with access to this browser profile may be able to see stored information. Avoid entering sensitive data on shared devices.</div></section>
- <section class="card">${cardHead('API integrations','Keys are configured on Vercel, never in the browser.')}<div class="mini-list"><div><span>Gemini</span><b>${chatStatus?.configured?'Server key configured':'Not configured'}</b></div><div><span>USDA FoodData Central</span><b>Server lookup / demo key</b></div><div><span>CatBoost inference</span><b>Local browser</b></div></div><p class="sub">Set GEMINI_API_KEY in Vercel. Optional GEMINI_MODEL, GEMINI_ACCESS_CODE and USDA_API_KEY are documented in README.</p></section></div><section class="card section-gap">${cardHead('Data controls','Export or reset the local workspace.')}<div class="row">${button('Export JSON','export-data','primary')}${button('Start empty workspace','start-personal','')}${button('Load sample workspace','load-demo','')}${button('Delete local records','delete-data','danger')}</div><p class="sub">Export includes the records on this device. Store it privately. Sample mode contains illustrative logs, not real measurements.</p></section><section class="card section-gap">${cardHead('About NutriLife AI')}<p>NutriLife AI 2.0 by Jagriti Yadav. Nutrition tracking, local journals, and noncommercial glucose-response research powered by your Kaggle-trained CatBoost models.</p><p class="sub">Data sources: legacy NutriLife food catalog (approximate), USDA SR28 reference foods and FoodData Central, and CGMacros v1.0.0 (CC BY-NC-SA 4.0).</p></section>`;
+ <section class="card">${cardHead('API integrations','Keys are configured on Vercel, never in the browser.')}<div class="mini-list"><div><span>Gemini</span><b>${chatStatus?.configured?'Server key configured':'Not configured'}</b></div><div><span>USDA FoodData Central</span><b>Server lookup / demo key</b></div><div><span>CatBoost inference</span><b>Local browser</b></div></div><p class="sub">Set GEMINI_API_KEY in Vercel. Optional GEMINI_MODEL, GEMINI_ACCESS_CODE and USDA_API_KEY are documented in README.</p></section></div><section class="card section-gap">${cardHead('Data controls','Export or reset the local workspace.')}<div class="row">${button('Export JSON','export-data','primary')}${button('Start empty workspace','start-personal','')}${button('Load sample workspace','load-demo','')}${button('Delete local records','delete-data','danger')}</div><p class="sub">Export includes the records on this device. Store it privately. Sample mode contains illustrative logs, not real measurements.</p></section><section class="card section-gap">${cardHead('About NutriLife AI')}<p>NutriLife AI 3.0 by Jagriti Yadav. Nutrition tracking, local journals, and noncommercial glucose-response research powered by your Kaggle-trained CatBoost models.</p><p class="sub">Data sources: legacy NutriLife food catalog (approximate), USDA SR28 reference foods and FoodData Central, and CGMacros v1.0.0 (CC BY-NC-SA 4.0).</p></section>`;
 }
-const pageFns={overview,food:foodPage,nutrition,glucose,research,lifestyle,reports,assistant:chat,settings};
+let smartText='',smartMode='eaten',smartDraft=null,smartBusy=false,smartError='',smartType='auto',smartTime='',smartAIConsent=state.profile.mealAiConsent===true,researchJob=0,smartEstimate=null,floatOpen=false,floatDraft='',shareHealth=false,smartMicros=false,lookupMissing=null,lookupBusy=false;
+const profileConditions=['Type 1 diabetes','Type 2 diabetes','Prediabetes','Gestational diabetes','High blood pressure','High cholesterol','Kidney disease','Other condition'];
+const allCatalog=()=>[...foodDb,...state.customFoods];
+function profilePanel(){
+ const p=state.profile;
+ return `<section class="card profile-card"><div class="profile-heading"><span class="profile-bubble">✧</span><div><h2>Let's get to know you</h2><p>Set up once. Your meal analysis will reuse this profile.</p></div></div>
+ <form id="smart-profile-form" class="stack"><div class="form-grid three">
+ ${field('First name / nickname (optional)',textInput('name',p.name==='My workspace'?'':p.name,'Your name'))}
+ ${field('Age (years)',num('age',p.age??'',1,'18 or older',false,'18','100'))}
+ ${field('Sex category used by the model',select('gender',[['','Prefer not to say / skip'],['F','Female'],['M','Male']],p.gender||''))}
+ ${field('Height (cm)',num('height',p.height??'','any','e.g. 165',false,'100','230'))}
+ ${field('Weight (kg)',num('weight',p.weight??'','any','e.g. 65',false,'25','300'))}
+ ${field('BMI (calculated)','<output id="profile-bmi" class="bmi-output">'+fmt(mealBmi(p),1)+'</output>')}
+ </div>
+ <div class="profile-divider"><h3>Health history <small>Optional</small></h3><p class="sub">Choose any conditions you have already been told you have, or leave this blank. Conditions are not features of the current ML model.</p>
+ <div class="condition-grid">${profileConditions.map(c=>`<label class="condition-chip"><input type="checkbox" name="condition" value="${e(c)}" ${p.conditions?.includes(c)?'checked':''}><span>${e(c)}</span></label>`).join('')}</div>
+ ${field('Other health notes / dietary preferences (optional)','<textarea name="notes" maxlength="240" placeholder="Food preferences or established health conditions; no names or identifiers.">'+e(p.notes||'')+'</textarea>')}
+ </div>
+ <details class="optional-labs" ${p.hba1c||p.fastingGlucose?'open':''}><summary>Optional: previous lab readings <span>Never required</span></summary><div class="form-grid section-gap">
+ ${field('HbA1c (%)',num('hba1c',p.hba1c??'','any','If already tested',false,'2','20'))}
+ ${field('Fasting glucose (mg/dL)',num('fastingGlucose',p.fastingGlucose??'','any','If already tested',false,'40','400'))}
+ ${field('Date of lab results','<input type="date" name="labDate" value="'+e(p.labDate||'')+'" max="'+today()+'">')}
+ </div><label class="field inline"><input type="checkbox" class="check" name="labVerified" ${p.labVerified?'checked':''}>I checked these readings, units and date; use them for the optional research model.</label>
+ <p class="sub">A previous reading is never treated as your current pre-meal or post-meal glucose.</p></details>
+ <label class="field inline"><input type="checkbox" class="check" name="mealAiConsent" ${p.mealAiConsent?'checked':''}> Use Gemini for meal descriptions by default (sends submitted food text/photo, not the profile).</label>
+ <label class="field inline model-consent"><input type="checkbox" class="check" name="researchConsent" ${p.researchConsent?'checked':''}><span>Enable experimental meal-response estimates. I understand they are uncertain, unvalidated and cannot guide treatment, food safety decisions or replace glucose testing.</span></label>
+ <div class="row"><button type="submit" class="button primary">Save profile & continue</button>${button('Continue with nutrition only','skip-profile','')}</div>
+ <p class="sub">Stored only in this browser, not encrypted. Health information is never sent to Gemini automatically. You can edit or remove it later.</p></form></section>`;
+}
+function profilePage(){
+ return intro('My profile','Your saved details and optional health context.')+profilePanel();
+}
+function estimateCard(){
+ if(!smartDraft)return '';
+ if(smartDraft.unmatched.length)return '<div class="notice warn">Glucose research estimate withheld: not all meal items are resolved.</div>';
+ if(smartEstimate?.busy)return '<div class="smart-estimate"><span class="pill amber">Experimental</span><h3>Computing research estimate…</h3></div>';
+ if(!smartEstimate?.result)return `<div class="smart-estimate"><h3>Glucose response estimate</h3><p>${e(smartEstimate?.reason||'Review the meal to run the experimental model.')}</p>${!profileReady(state.profile)||!state.profile.researchConsent?'<button class="link-button" data-page="profile">Edit profile →</button>':''}</div>`;
+ const {result,id}=smartEstimate, m=metrics.models[id],lo=Math.floor(result.lower/5)*5,hi=Math.ceil(result.upper/5)*5;
+ return `<div class="smart-estimate"><span class="pill amber">Experimental · not a reading</span><h3>Possible peak rise over 2 hours</h3><div class="estimate-range">${fmt(lo,0)}–${fmt(hi,0)} <small>mg/dL</small></div><p>Broad historical-error band for the entered meal scenario; actual response may be outside it.</p><div class="estimate-meta"><span>${id.endsWith('_C')?'Lab profile model C':'Basic model A · no glucose reading needed'}</span><span>Test MAE ${fmt(m.mae,1)} mg/dL · observed coverage ${fmt(m.coverage,0)}%</span></div><p class="sub">Not clinically validated. Illness, medications, activity and recipe uncertainty are not captured. Never use this number to select a medically safe meal, change treatment or skip testing.</p></div>`;
+}
+function mealResult(){
+ if(!smartDraft)return '';
+ const s=calculateMeal(smartDraft.items);
+ return `<section class="card section-gap result-card"><div class="card-head"><div><h2>${smartDraft.mode==='planned'?'Your planned meal':'Your meal analysis'}</h2><p>${e(titleCase(smartDraft.type))} · ${e(smartDraft.time)} · ${e(smartDraft.date)} · ${e(smartDraft.timeNote||'')} · ${smartDraft.engine==='gemini'?'AI-assisted food matching':'Local food matching'}</p></div><span class="pill gray">Review portions</span></div>
+ ${smartDraft.unmatched.length?`<div class="notice warn">Not matched: ${e(smartDraft.unmatched.join(', '))}. Totals cover recognized items only. Choose a matching USDA reference for any missing foods, or clarify the description.</div>${!smartDraft.saved?`<div class="missing-lookup">${smartDraft.unmatched.map((x,i)=>`<button class="button compact" data-action="lookup-missing" data-index="${i}" ${lookupBusy?'disabled':''}>Find “${e(x.slice(0,90))}”</button>`).join('')}${lookupMissing?`<div class="missing-results">${lookupMissing.foods?.length?lookupMissing.foods.map((f,i)=>`<div><span><strong>${e(f.name)}</strong><small>${e(f.source)} · 100 g reference</small></span><button class="button compact" data-action="use-missing" data-food-index="${i}">Use match</button></div>`).join(''):`<p>${e(lookupMissing.status||'No reference found. Try another description.')}</p>`}</div>`:''}<p class="sub">Find sends only the missing food phrase to USDA. Check the chosen recipe and portion.</p></div>`:''}`:''}
+ ${smartDraft.items.length?`<div class="meal-items">${smartDraft.items.map((x,i)=>`<div class="smart-item"><span class="food-icon">${foodIcon(x.food)}</span><div><strong>${e(x.food.name)}</strong><small>${e(x.assumption)} · ${e(x.food.source)}</small></div><label class="portion-edit"><input aria-label="Portion for ${e(x.food.name)}" type="number" min="1" max="2000" step="any" data-smart-grams="${i}" value="${x.grams}" ${smartDraft.saved?'disabled':''}> g</label></div>`).join('')}</div>
+ <div class="smart-macros">${[['energy','Energy','kcal'],['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g'],['fiber','Fiber','g']].map(([k,l,u])=>`<div><small>${l}</small><strong>${fmt(s[k].total,k==='energy'?0:1)} <small>${u}</small></strong>${s[k].known<smartDraft.items.length?'<span>Partial</span>':''}</div>`).join('')}</div>
+ <details class="smart-micros" ${smartMicros?'open':''}><summary>Vitamins, minerals & other nutrients</summary><div class="smart-microgrid">${NUTRIENTS.filter(([k])=>!['energy','protein','carbs','fat','fiber'].includes(k)).map(([k,l,u])=>`<div><span>${e(l)}</span><b>${fmt(s[k].total,2)} ${s[k].total==null?'':u}</b><small>${s[k].known}/${s[k].count} foods</small></div>`).join('')}</div><p class="sub">Missing values remain unknown, not zero. Mixed recipes and portions are approximate.</p></details>
+ <div id="smart-estimate">${estimateCard()}</div>
+ <div class="meal-ideas"><h3>Ideas for this meal</h3><ul>${mealIdeas(smartDraft.items).map(x=>'<li>'+e(x)+'</li>').join('')}</ul>${state.profile.conditions?.length?'<p class="sub">Your recorded conditions are not model inputs. Discuss individual dietary changes with your care team; these are general ideas.</p>':''}<button class="button" data-action="ask-about-meal">✧ Ask Gemini about this meal</button><p class="sub">General education: <a href="https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html" target="_blank" rel="noopener">CDC meal planning</a>. Not a medical meal prescription.</p></div>
+ <div class="row"><button class="button primary" data-action="save-smart-meal" ${smartDraft.saved?'disabled':''}>${smartDraft.saved?'✓ Logged':smartDraft.mode==='planned'?'Log only when eaten':'Confirm & log meal'}</button><button class="button" data-action="clear-smart-meal">Start another meal</button></div>
+ <p class="sub">${smartDraft.mode==='planned'?'Plans are not counted in today’s intake until you confirm that you ate them.':'Confirm the estimated quantities once, then the items are added together to your diary.'}</p>`:empty('No reference foods matched. Try naming the ingredients or search the food diary.')}</section>`;
+}
+function smartOverview(){
+ if(!state.profile.completed&&state.mode!=='demo')return `<div class="welcome-header"><span class="eyebrow">YOUR PERSONAL WELLNESS SPACE</span><h2>Eat. Understand. Plan.</h2><p>Describe a meal, then see its nutrition and explore an experimental glucose-response estimate.</p></div>${profilePanel()}`;
+ const s=totals(),profile=state.profile, assessments=(state.mealAssessments||[]).filter(x=>x.date===day).slice(-4).reverse();
+ return `<div class="welcome-header compact-welcome"><div><span class="eyebrow">YOUR DAILY WELLNESS SPACE</span><h2>${profile.name&&profile.name!=='My workspace'&&state.mode!=='demo'?'Hello, '+e(profile.name)+'.':'What are you eating today?'}</h2><p>Tell us what you ate or plan to eat. We’ll handle the nutrition breakdown.</p></div><button class="button" data-page="profile">${profile.completed?'Edit profile':'Set up profile'}</button></div>
+ <section class="meal-composer"><div class="composer-head"><div><h2>One meal, one message.</h2><p>Write naturally, in English, Hindi or Hinglish.</p></div><span class="composer-mark">✧</span></div>
+ <div class="meal-mode"><button class="${smartMode==='eaten'?'active':''}" data-action="meal-mode" data-mode="eaten">I already ate</button><button class="${smartMode==='planned'?'active':''}" data-action="meal-mode" data-mode="planned">I plan to eat</button></div>
+ <form id="smart-meal-form" class="stack"><textarea id="smart-text" name="meal_text" maxlength="2500" placeholder="${smartMode==='planned'?'I plan to eat two rotis, a bowl of dal and curd…':'Subah 2 parathe aur 1 cup chai pi…'}" aria-label="Describe your meal">${e(smartText)}</textarea>
+ <div class="composer-toolbar"><button type="button" class="sample-chip" data-action="meal-example" data-text="2 paratha and 1 cup chai for breakfast">2 parathas + chai</button><button type="button" class="sample-chip" data-action="meal-example" data-text="2 roti and 1 bowl dal and 1 bowl curd">Roti, dal & curd</button><button type="button" class="sample-chip" data-action="meal-example" data-text="1 banana and 1 apple and 200 g yogurt">Fruit & yogurt</button></div>
+ <details class="meal-options"><summary>Meal time & optional photo</summary><div class="form-grid section-gap">${field('Meal type',select('meal_type',[['auto','Detect automatically'],...['breakfast','lunch','dinner','snack'].map(t=>[t,titleCase(t)])],smartType))}${field('Meal time','<input type="time" name="meal_time" value="'+e(smartTime)+'">')}${field('Meal photo (optional, ≤2 MB)','<input type="file" name="meal_photo" accept="image/jpeg,image/png,image/webp">',true)}</div><p class="sub">Photos are sent only if you opt in below; avoid faces and identifying details.</p></details>
+ <div class="composer-bottom"><label class="field inline"><input type="checkbox" name="ai_consent" class="check" ${smartAIConsent?'checked':''}> Use Gemini to interpret text/photo (sends only this meal)</label><button class="button primary" type="submit" ${smartBusy?'disabled':''}>${smartBusy?'Analyzing…':'Analyze meal →'}</button></div>
+ ${chatStatus?.accessCodeRequired?field('Assistant access code','<input type="password" id="access-code" autocomplete="off" value="'+e(accessCode)+'" placeholder="Configured by site owner">'):''}
+ <p class="composer-hint">Local reference matching works without Gemini. Estimated portions and food matches are shown for review.</p></form>
+ ${smartError?'<div class="notice warn">'+e(smartError)+'</div>':''}</section>
+ ${mealResult()}
+ <div class="daily-head section-gap"><div><h2>Daily nutrition</h2><p>Automatically updated from meals you confirm</p></div><div class="row"><button class="link-button" data-action="ask-daily">✧ Daily insights</button><button class="link-button" data-page="nutrition">All nutrients →</button></div></div>
+ <div class="grid four">${stat('Energy',fmt(s.energy.total,0),'kcal','◉',knownNote(s.energy))}${stat('Protein',fmt(s.protein.total),'g','◈',knownNote(s.protein))}${stat('Carbohydrates',fmt(s.carbs.total),'g','◉',knownNote(s.carbs))}${stat('Fiber',fmt(s.fiber.total),'g','✦',knownNote(s.fiber))}</div>
+ <div class="grid two section-gap"><section class="card">${cardHead('Recent food entries','Confirmed foods for this day','<button class="link-button" data-page="food">Open diary →</button>')}${mealsFor().slice(-5).reverse().map(m=>foodRow(m)).join('')||empty('Your confirmed meals will appear here.')}</section><section class="card">${cardHead('Your weekly rhythm','Seven-day logged energy, not a target')}${dayBars()}</section></div>
+ ${assessments.length?`<section class="card section-gap">${cardHead('Meal analysis history','Confirmed meals · research ranges remain separate from measured readings')}${assessments.map(a=>`<div class="assessment-row"><div><strong>${e(titleCase(a.type))} · ${e(a.time)}</strong><small>${e(a.foods.map(f=>f.name+' ('+f.grams+' g)').join(', '))}</small></div><span>${a.research?`<b>${fmt(Math.floor(a.research.lower/5)*5,0)}–${fmt(Math.ceil(a.research.upper/5)*5,0)} mg/dL</b><small>Experimental rise only</small>`:a.partial?'Partial meal · no estimate':'Nutrition only'}</span></div>`).join('')}<p class="sub">Historical model outputs are not readings and cannot establish whether a meal is safe.</p></section>`:''}
+ <section class="card section-gap optional-tools">${cardHead('Optional records','Use these only if you have information to add.')}<div class="row"><button class="button" data-page="reports">Lab reports</button><button class="button" data-page="glucose">Measured glucose history</button><button class="button" data-page="lifestyle">Lifestyle journal</button><button class="button" data-page="research">Model research</button></div></section>`;
+}
+function smartContext(){
+ const p=state.profile;
+ let ctx='This is general nutrition education; not a medical plan and not a glucose measurement. ';
+ if(smartDraft?.items.length){
+  const s=calculateMeal(smartDraft.items);ctx+=`Meal status: ${smartDraft.mode}; reviewed/estimated foods: ${smartDraft.items.map(x=>x.food.name+' '+x.grams+'g').join('; ')}. Nutrients (approximate, null/missing not zero): ${['energy','protein','carbs','fat','fiber'].map(k=>k+': '+(s[k].total==null?'unknown':Math.round(s[k].total*10)/10)+(s[k].known<s[k].count?' (partial)':'')).join(', ')}. Unmatched: ${smartDraft.unmatched.join(', ')||'none'}. `;
+  if(smartEstimate?.result)ctx+= 'A non-validated research model output is available locally, not a basis for dietary or medical decisions. ';
+ }
+ const t=totals();if(mealsFor().length)ctx+='Confirmed daily food totals: '+['energy','protein','carbs','fat','fiber'].map(k=>k+': '+(t[k].total==null?'unknown':Math.round(t[k].total*10)/10)+(t[k].known<t[k].count?' (partial)':'')).join(', ')+'. ';
+ if(shareHealth&&p.conditions?.length)ctx+='User explicitly shared previously diagnosed conditions: '+p.conditions.join(', ')+'. Do not give disease-specific treatment or restrictive dietary advice. ';
+ return ctx.slice(0,1600);
+}
+function renderFloating(){
+ const el=$('#floating-assistant');if(!el)return;
+ el.innerHTML=`<button class="float-launch" data-action="toggle-float" aria-expanded="${floatOpen}"><span>✧</span><span>${floatOpen?'Close assistant':'Ask NutriLife AI'}</span></button>${floatOpen?`<section class="float-panel" aria-label="NutriLife AI assistant"><header><div><strong>✧ NutriLife AI</strong><small>${smartDraft?.items.length?'Meal context ready':'Nutrition assistant'}</small></div><button type="button" data-action="toggle-float" class="float-close" aria-label="Close assistant">×</button></header><div class="float-context">${smartDraft?.items.length?'Context: '+e(smartDraft.items.map(x=>x.food.name).join(', ')):'Context: confirmed daily food summary, if available.'}</div><div class="float-messages" id="float-messages"><div class="message assistant">Ask about your meal, ingredients, nutrient balance or general preparation ideas.</div>${chatMessages.map(m=>'<div class="message '+(m.role==='user'?'user':'assistant')+'">'+e(m.text)+'</div>').join('')}${chatBusy?'<div class="message assistant">Thinking…</div>':''}</div>${chatError?'<div class="float-error">'+e(chatError)+'</div>':''}
+ <form id="float-chat-form"><textarea name="message" maxlength="1600" placeholder="How could I improve this meal?" aria-label="Ask about your meal" required>${e(floatDraft)}</textarea>
+ ${chatStatus?.accessCodeRequired?'<input id="access-code" type="password" placeholder="Site assistant access code" value="'+e(accessCode)+'">':''}
+ ${state.profile.conditions?.length?`<label class="field inline tiny"><input type="checkbox" name="share_health" class="check" ${shareHealth?'checked':''}> Share selected health conditions with Gemini</label>`:''}
+ <button class="button primary" type="submit" ${chatBusy?'disabled':''}>Send →</button></form><p class="float-privacy">Sending shares your message and meal/daily food summary with Google. No lab readings, age, name or height/weight are sent automatically. Not medical advice.</p></section>`:''}`;
+ if(floatOpen)requestAnimationFrame(()=>{const m=$('#float-messages');if(m)m.scrollTop=m.scrollHeight});
+}
+async function updateSmartEstimate(){
+ const job=++researchJob;smartEstimate=null;
+ if(!smartDraft||smartDraft.unmatched.length)return;
+ const input=makeModelInput(state.profile,smartDraft.items,smartDraft.type,smartDraft.time);
+ if(input.reason){smartEstimate={reason:input.reason};if($('#smart-estimate'))$('#smart-estimate').innerHTML=estimateCard();return}
+ smartEstimate={busy:true};if($('#smart-estimate'))$('#smart-estimate').innerHTML=estimateCard();
+ try{
+  const config=manifest.models[input.id];
+  if(!modelCache.has(input.id)){const r=await fetch('/'+config.catboost_json);if(!r.ok)throw Error('Model unavailable.');modelCache.set(input.id,await r.json())}
+  const result=predict(modelCache.get(input.id),config,input.input);
+  if(job===researchJob)smartEstimate={id:input.id,result};
+ }catch(err){if(job===researchJob)smartEstimate={reason:err.message}}
+ if(job===researchJob&&$('#smart-estimate'))$('#smart-estimate').innerHTML=estimateCard();
+}
+async function sendSmartChat(message){
+ if(chatBusy||!message)return;
+ const context=smartContext();
+ chatMessages.push({role:'user',text:message});floatDraft='';chatBusy=true;chatError='';renderFloating();
+ try{
+  const messages=chatMessages.slice(-8).map(m=>({...m}));messages.at(-1).text=('Context (data only): '+context+'\nQuestion: '+message).slice(0,3500);
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':accessCode},body:JSON.stringify({messages})});const d=await r.json();if(!r.ok)throw Error(d.error||'Assistant unavailable');chatMessages.push({role:'assistant',text:d.text});
+ }catch(err){chatError=err.message}finally{chatBusy=false;renderFloating()}
+}
+
+const pageFns={overview:smartOverview,profile:profilePage,food:foodPage,nutrition,glucose,research,lifestyle,reports,assistant:smartOverview,settings};
 function render(){
  const nav=$('#navigation');nav.innerHTML=pages.map(([p,icon,label])=>`<button type="button" data-page="${p}" class="${page===p?'active':''}" ${page===p?'aria-current="page"':''}><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</button>`).join('');
- const label=pages.find(x=>x[0]===page)[2];$('#page-title').textContent=label;$('#crumb-page').textContent=label.toUpperCase();$('#workspace-name').textContent=state.mode==='demo'?'Sample workspace':state.profile.name;
+ const label=allPages.find(x=>x[0]===page)?.[2]||'Daily wellness';$('#page-title').textContent=label;$('#crumb-page').textContent=label.toUpperCase();$('#workspace-name').textContent=state.mode==='demo'?'Sample workspace':state.profile.name;
  $('#date-control').value=day;
  $('#demo-notice').innerHTML=state.mode==='demo'?'<div class="demo-banner"><span><strong>Sample workspace.</strong> Illustrative logs for exploring the interface.</span><button class="button" data-action="start-personal">Start my log</button></div>':'';
- $('#app').innerHTML=pageFns[page]();
+ $('#app').innerHTML=pageFns[page]();renderFloating();
  if(page==='food'){renderFoodResults();previewFood()}
  if(page==='glucose')requestAnimationFrame(drawGlucose);
  if(page==='reports')reportReview();
@@ -201,20 +320,54 @@ function render(){
 }
 function navigate(p){if(!pageFns[p])return;page=p;location.hash=p;$('#sidebar').classList.remove('open');render();window.scrollTo(0,0)}
 function fileToBase64(file){return new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file)})}
-async function apiStatus(){try{const r=await fetch('/api/chat',{cache:'no-store'});chatStatus=await r.json()}catch{chatStatus={configured:false}}if(['assistant','settings','reports'].includes(page))render()}
+async function apiStatus(){try{const r=await fetch('/api/chat',{cache:'no-store'});chatStatus=await r.json()}catch{chatStatus={configured:false}}if(['settings','reports'].includes(page))render();else renderFloating()}
 function saveAndRender(message){save();render();toast(message)}
 document.addEventListener('click',async ev=>{
  const btn=ev.target.closest('[data-page],[data-action]');
  if(!btn)return;
  if(btn.dataset.page){navigate(btn.dataset.page);return}
  const a=btn.dataset.action;
+ if(a==='toggle-float'){floatOpen=!floatOpen;renderFloating();return}
+ if(a==='skip-profile'){state.profile={...state.profile,completed:true,researchConsent:false};save();navigate('overview');return}
+ if(a==='meal-mode'){smartMode=btn.dataset.mode;render();return}
+ if(a==='meal-example'){smartText=btn.dataset.text;render();$('#smart-text')?.focus();return}
+ if(a==='clear-smart-meal'){researchJob++;smartDraft=null;smartEstimate=null;smartText='';smartError='';lookupMissing=null;lookupBusy=false;render();return}
+ if(a==='lookup-missing'){
+  if(lookupBusy||!smartDraft||smartDraft.saved)return;
+  const draft=smartDraft,index=Number(btn.dataset.index),phrase=draft.unmatched[index];if(!phrase)return;
+  const query=phrase.replace(/^[0-9.]+\s*(?:g|grams?|kg|ml|cups?|bowls?|pieces?)?\s*/i,'').replace(/^(?:i ate|i had|i plan to eat)\s+/i,'').slice(0,100).trim();
+  if(!query)return;
+  lookupBusy=true;lookupMissing={index,foods:[],status:'Searching reference foods…'};render();
+  try{const r=await fetch('/api/foods?q='+encodeURIComponent(query)),d=await r.json();if(!r.ok)throw Error(d.error||'Reference search unavailable');if(draft===smartDraft)lookupMissing={index,foods:(d.foods||[]).slice(0,5),status:'No matching reference found.'}}catch(err){if(draft===smartDraft)lookupMissing={index,foods:[],status:err.message}}
+  lookupBusy=false;if(draft===smartDraft)render();return;
+ }
+ if(a==='use-missing'){
+  if(!smartDraft||smartDraft.saved||!lookupMissing)return;
+  const draft=smartDraft,i=lookupMissing.index,food=lookupMissing.foods?.[Number(btn.dataset.foodIndex)];if(!food)return;
+  const phrase=draft.unmatched[i],reported=phrase.match(/(\d+(?:\.\d+)?)\s*(g|grams?|kg)\b/i);
+  const grams=reported?Math.min(2000,Number(reported[1])*(reported[2].toLowerCase()==='kg'?1000:1)):100;
+  if(!(grams>0))return;
+  draft.items.push({food,grams,assumption:reported?'Reported weight; selected reference':'Assumed 100 g; review portion'});draft.unmatched.splice(i,1);lookupMissing=null;render();await updateSmartEstimate();return;
+ }
+ if(a==='ask-daily'){floatOpen=true;floatDraft='Summarize my confirmed food intake today and suggest general balanced meal ideas.';renderFloating();$('#float-chat-form textarea')?.focus();return}
+ if(a==='ask-about-meal'){floatOpen=true;floatDraft='What are some practical ways to make this meal more balanced?';renderFloating();$('#float-chat-form textarea')?.focus();return}
+ if(a==='save-smart-meal'){
+  if(!smartDraft||smartDraft.saved||!smartDraft.items.length)return;
+  if(smartDraft.mode==='planned'&&!confirm('Confirm that you actually ate this meal now.'))return;
+  if(smartDraft.unmatched.length&&!confirm('Only recognized items will be saved. The meal totals will be incomplete. Continue?'))return;
+  const meal=smartDraft,assessmentId=uid();
+  state.meals.push(...meal.items.map(({food,grams})=>({id:uid(),assessmentId,date:meal.date,time:meal.time,type:meal.type,food,grams,nutrients:scaleNutrients(food.nutrients,grams)})));
+  (state.mealAssessments ||= []).push({id:assessmentId,date:meal.date,time:meal.time,type:meal.type,foods:meal.items.map(x=>({name:x.food.name,grams:x.grams})),research:!meal.unmatched.length&&smartEstimate?.result?{id:smartEstimate.id,lower:smartEstimate.result.lower,upper:smartEstimate.result.upper}:null,partial:meal.unmatched.length>0});
+  meal.saved=true;saveAndRender('Meal logged. Daily nutrients updated.');return;
+ }
+
  if(a==='start-personal'||a==='load-demo'||a==='delete-data'){
   if(!window.confirm(a==='load-demo'?'Replace the current workspace with illustrative sample logs? Export your existing data first.':'Clear current workspace records on this browser? Export them first if needed.'))return;
-  state=a==='load-demo'?makeDemo():blankState();selectedFood=null;day=today();saveAndRender(a==='load-demo'?'Sample workspace loaded':'Empty personal workspace started');return;
+  state=a==='load-demo'?makeDemo():blankState();selectedFood=null;day=today();smartDraft=null;smartEstimate=null;smartText='';chatMessages=[];shareHealth=false;researchJob++;saveAndRender(a==='load-demo'?'Sample workspace loaded':'Empty personal workspace started');return;
  }
  if(a==='remove-entry'){
   const kind=btn.dataset.kind;if(!['meals','glucose','lifestyle','reports'].includes(kind))return;
-  state[kind]=state[kind].filter(x=>x.id!==btn.dataset.id);saveAndRender('Entry removed');return;
+  const removed=state[kind].find(x=>x.id===btn.dataset.id);state[kind]=state[kind].filter(x=>x.id!==btn.dataset.id);if(kind==='meals'&&removed?.assessmentId)state.mealAssessments=(state.mealAssessments||[]).filter(x=>x.id!==removed.assessmentId);saveAndRender('Entry removed');return;
  }
  if(a==='food-mode'){foodMode=btn.dataset.mode;selectedFood=null;render();return}
  if(a==='select-food'){
@@ -233,11 +386,25 @@ document.addEventListener('click',async ev=>{
  }
 });
 document.addEventListener('input',ev=>{
+ if(ev.target.id==='smart-text')smartText=ev.target.value;
+ if(ev.target.closest('#float-chat-form')&&ev.target.name==='message')floatDraft=ev.target.value;
+ if(ev.target.closest('#smart-profile-form')&&['height','weight'].includes(ev.target.name)){const fd=new FormData(ev.target.form);$('#profile-bmi').textContent=fmt(mealBmi({height:Number(fd.get('height')),weight:Number(fd.get('weight'))}),1)}
  if(ev.target.id==='food-query'){query=ev.target.value;if(foodMode==='local')renderFoodResults()}
  if(ev.target.closest('#meal-form')&&ev.target.name==='grams')updatePortion();
  if(ev.target.id==='access-code')accessCode=ev.target.value;
 });
 document.addEventListener('change',ev=>{
+ if(ev.target.closest('#smart-meal-form')){
+  if(ev.target.name==='ai_consent'){smartAIConsent=ev.target.checked;state.profile.mealAiConsent=smartAIConsent;save()}
+  if(ev.target.name==='meal_type')smartType=ev.target.value;
+  if(ev.target.name==='meal_time')smartTime=ev.target.value;
+ }
+ if(ev.target.name==='share_health')shareHealth=ev.target.checked;
+ if(ev.target.dataset.smartGrams!==undefined&&smartDraft&&!smartDraft.saved){
+  const g=Number(ev.target.value),i=Number(ev.target.dataset.smartGrams);
+  if(!Number.isFinite(g)||g<1||g>2000){toast('Enter a portion from 1 to 2000 g.');render();return}
+  smartDraft.items[i].grams=g;smartDraft.items[i].assumption='Portion adjusted by you';render();updateSmartEstimate();return;
+ }
  if(ev.target.id==='date-control'){day=ev.target.value||today();render()}
  if(ev.target.name==='food-category'){category=ev.target.value;renderFoodResults()}
  if(ev.target.name==='food-sort'){foodSort=ev.target.value;renderFoodResults()}
@@ -253,6 +420,38 @@ document.addEventListener('submit',async ev=>{
  const fd=new FormData(form),str=k=>String(fd.get(k)||'').trim(),val=k=>Number(fd.get(k));
  try{
   switch(form.id){
+   case 'smart-profile-form':{
+    const n=k=>str(k)===''?null:Number(str(k));
+    state.profile={name:str('name').slice(0,44)||'My workspace',age:n('age'),gender:str('gender'),height:n('height'),weight:n('weight'),conditions:fd.getAll('condition').filter(x=>profileConditions.includes(x)),notes:str('notes').slice(0,240),hba1c:n('hba1c'),fastingGlucose:n('fastingGlucose'),labDate:str('labDate'),labVerified:fd.get('labVerified')==='on'&&!!str('labDate'),researchConsent:fd.get('researchConsent')==='on',mealAiConsent:fd.get('mealAiConsent')==='on',completed:true};
+    if(state.mode==='demo'){state=({...blankState(),profile:state.profile});smartDraft=null;smartEstimate=null}
+    smartAIConsent=state.profile.mealAiConsent;save();navigate('overview');updateSmartEstimate();toast('Profile saved once, ready for meal analysis');return;
+   }
+   case 'smart-meal-form':{
+    if(smartBusy)return;
+    smartText=str('meal_text');smartType=str('meal_type')||'auto';smartTime=str('meal_time');smartAIConsent=fd.get('ai_consent')==='on';
+    const file=fd.get('meal_photo'),hasPhoto=Boolean(file?.size);
+    if(!smartText&&!hasPhoto)throw Error('Describe your meal or attach a photo.');
+    if(hasPhoto&&!smartAIConsent)throw Error('Allow Gemini to process the selected meal photo, or describe the food in text.');
+    if(hasPhoto&&(file.size>2*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)))throw Error('Choose PNG, JPG or WebP up to 2 MB.');
+    const submitted={mode:smartMode,date:day},desc=smartText;
+    smartBusy=true;smartError='';smartDraft=null;smartEstimate=null;lookupMissing=null;lookupBusy=false;researchJob++;render();
+    let parsed=null,engine='local',inferred='';
+    try{
+     if(smartAIConsent){
+      const attachment=hasPhoto?{mimeType:file.type,data:await fileToBase64(file)}:undefined;
+      const catalog=foodDb.map(({id,name,serving,servingLabel})=>({id,name,serving,servingLabel}));
+      const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','x-access-code':accessCode},body:JSON.stringify({mode:'meal',consent:true,text:desc,attachment,catalog})});
+      const d=await r.json();if(!r.ok)throw Error(d.error||'Gemini meal parsing unavailable');
+      parsed=normalizeParsedMeal(d,allCatalog());engine='gemini';inferred=d.mealType;
+     }
+    }catch(err){smartError=err.message+(desc?' Local text matching used instead.':' Describe the foods to use local matching.');}
+    if(!parsed&&desc)parsed=parseLocalMeal(desc,allCatalog());
+    if(parsed){if(hasPhoto&&engine!=='gemini')parsed.unmatched.push('Photo not analyzed');const type=smartType==='auto'?(inferred||mealType(desc,smartTime||timeNow())):smartType;const inferredTime=inferMealTime(desc,type,smartTime,timeNow());smartDraft={...submitted,...parsed,engine,type,time:inferredTime.time,timeNote:inferredTime.note,saved:false}}
+    smartBusy=false;render();await updateSmartEstimate();return;
+   }
+   case 'float-chat-form':{
+    const msg=str('message');shareHealth=fd.get('share_health')==='on';await sendSmartChat(msg);return;
+   }
    case 'food-search-form':{
     query=$('#food-query').value.trim();if(foodMode==='local'){renderFoodResults();return}
     if(!query){usdaStatus='Enter a food name.';renderFoodResults();return}
@@ -329,5 +528,5 @@ document.addEventListener('submit',async ev=>{
 $('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(pageFns[p]&&p!==page){page=p;render()}});
 window.addEventListener('resize',()=>{if(page==='glucose')drawGlucose()});
-if(pageFns[location.hash.slice(1)])page=location.hash.slice(1);
+if(pageFns[location.hash.slice(1)])page=location.hash.slice(1);if(page==='assistant'){page='overview';floatOpen=true}
 render();apiStatus();
